@@ -10,7 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "npm run generate && tsc --noEmit",
+    "typecheck": "npm run generate && next typegen && tsc --noEmit",
     "pretest": "npm run generate",
     "test": "vitest run",
     "seed": "tsx --env-file=.env.local scripts/seed-challenges.ts",
