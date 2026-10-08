@@ -1,0 +1,319 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useAuth } from "@/components/auth-provider";
+import { RetryState } from "@/components/retry-state";
+import { buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { Band } from "@/lib/constants";
+import { METRIC_MEANINGS, METRICS } from "@/lib/generated/rubric";
+import { createClient } from "@/lib/supabase/client";
+import type { FeedbackRow } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+type AttemptInfo = {
+  id: string;
+  body: string;
+  challenges: { title: string; slug: string; audience: string } | null;
+};
+
+type ViewState =
+  | { kind: "loading" }
+  | { kind: "waiting" }
+  | { kind: "ready"; feedback: FeedbackRow }
+  | { kind: "error"; message: string; canRetry: boolean }
+  | { kind: "not_found" };
+
+const FEEDBACK_COLUMNS =
+  "id, attempt_id, scores, justifications, overall, band, strengths, issues, one_priority_fix, audience_fit_note, feedback_text, model, prompt_version, created_at";
+
+const NO_RETRY_ERRORS = new Set(["daily_limit", "high_demand", "too_short", "not_found"]);
+
+export function FeedbackView({ attemptId }: { attemptId: string }) {
+  const auth = useAuth();
+  const [attempt, setAttempt] = useState<AttemptInfo | null>(null);
+  const [state, setState] = useState<ViewState>({ kind: "loading" });
+  const inFlight = useRef(false);
+
+  const requestFeedback = useCallback(async () => {
+    if (inFlight.current) return; // guards against double clicks and double effects
+    inFlight.current = true;
+    setState({ kind: "waiting" });
+    try {
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ attemptId }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.feedback) {
+        setState({ kind: "ready", feedback: json.feedback as FeedbackRow });
+      } else {
+        setState({
+          kind: "error",
+          message: json.message ?? "Couldn't get feedback. Your answer is saved.",
+          canRetry: !NO_RETRY_ERRORS.has(json.error),
+        });
+      }
+    } catch {
+      setState({
+        kind: "error",
+        message: "Couldn't get feedback. Your answer is saved.",
+        canRetry: true,
+      });
+    } finally {
+      inFlight.current = false;
+    }
+  }, [attemptId]);
+
+  const load = useCallback(async () => {
+    setState({ kind: "loading" });
+    const supabase = createClient();
+    const [attemptRes, feedbackRes] = await Promise.all([
+      supabase
+        .from("attempts")
+        .select("id, body, challenges(title, slug, audience)")
+        .eq("id", attemptId)
+        .maybeSingle(),
+      supabase.from("feedback").select(FEEDBACK_COLUMNS).eq("attempt_id", attemptId).maybeSingle(),
+    ]);
+    if (attemptRes.error || feedbackRes.error) {
+      setState({
+        kind: "error",
+        message: "We couldn't load your answer. Please try again.",
+        canRetry: true,
+      });
+      return;
+    }
+    if (!attemptRes.data) {
+      setState({ kind: "not_found" });
+      return;
+    }
+    setAttempt(attemptRes.data as unknown as AttemptInfo);
+    if (feedbackRes.data) setState({ kind: "ready", feedback: feedbackRes.data as FeedbackRow });
+    else await requestFeedback();
+  }, [attemptId, requestFeedback]);
+
+  useEffect(() => {
+    if (auth.status !== "ready") return;
+    // Deferred so the state updates happen outside the effect body.
+    const id = setTimeout(load, 0);
+    return () => clearTimeout(id);
+  }, [auth.status, load]);
+
+  if (auth.status === "error") {
+    return (
+      <RetryState message="We couldn't start your session. Please try again." onRetry={auth.retry} />
+    );
+  }
+  if (state.kind === "not_found") {
+    return (
+      <div className="space-y-4 text-center">
+        <p className="text-muted-foreground">
+          We couldn&apos;t find that answer. It may belong to a different browser.
+        </p>
+        <Link href="/" className={buttonVariants({ variant: "outline" })}>
+          Go to today&apos;s challenge
+        </Link>
+      </div>
+    );
+  }
+  if (state.kind === "error") {
+    return (
+      <div className="space-y-4">
+        <Header attempt={attempt} />
+        {state.canRetry ? (
+          <RetryState
+            message={state.message}
+            onRetry={() => (attempt ? requestFeedback() : load())}
+          />
+        ) : (
+          <p className="rounded-xl border bg-card p-6 text-center text-sm text-muted-foreground">
+            {state.message}
+          </p>
+        )}
+        {attempt && <YourAnswer body={attempt.body} />}
+      </div>
+    );
+  }
+  if (state.kind !== "ready") {
+    return (
+      <div className="space-y-4">
+        <Header attempt={attempt} />
+        <WaitingSkeleton waiting={state.kind === "waiting"} />
+      </div>
+    );
+  }
+
+  return <FeedbackReport attempt={attempt} feedback={state.feedback} attemptId={attemptId} />;
+}
+
+function Header({ attempt }: { attempt: AttemptInfo | null }) {
+  if (!attempt?.challenges) return null;
+  return (
+    <div className="space-y-1">
+      <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Feedback</p>
+      <h1 className="text-xl font-semibold leading-snug">{attempt.challenges.title}</h1>
+      <p className="text-sm text-muted-foreground">For: {attempt.challenges.audience}</p>
+    </div>
+  );
+}
+
+function WaitingSkeleton({ waiting }: { waiting: boolean }) {
+  return (
+    <div className="space-y-4" aria-busy="true" aria-live="polite">
+      <div className="rounded-2xl border bg-card p-5">
+        <p className="text-sm text-muted-foreground">
+          {waiting
+            ? "Reading your explanation carefully… this usually takes 5 to 15 seconds."
+            : "Loading…"}
+        </p>
+        <Skeleton className="mt-4 h-8 w-40" />
+        <Skeleton className="mt-3 h-4 w-full" />
+        <Skeleton className="mt-2 h-4 w-4/5" />
+      </div>
+      <Skeleton className="h-24 w-full rounded-2xl" />
+      <Skeleton className="h-32 w-full rounded-2xl" />
+    </div>
+  );
+}
+
+const BAND_STYLES: Record<Band, string> = {
+  Clear: "bg-primary/10 text-primary",
+  "Mostly clear": "bg-amber-100 text-amber-900",
+  "Needs work": "bg-secondary text-secondary-foreground",
+};
+
+function FeedbackReport({
+  attempt,
+  feedback,
+  attemptId,
+}: {
+  attempt: AttemptInfo | null;
+  feedback: FeedbackRow;
+  attemptId: string;
+}) {
+  return (
+    <div className="space-y-5">
+      <Header attempt={attempt} />
+
+      {/* 1. Band first, number second */}
+      <section className="rounded-2xl border bg-card p-5">
+        <span
+          className={cn(
+            "inline-block rounded-full px-4 py-1.5 text-lg font-semibold",
+            BAND_STYLES[feedback.band],
+          )}
+        >
+          {feedback.band}
+        </span>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Overall {Number(feedback.overall).toFixed(1)} out of 5
+        </p>
+        <p className="mt-3 leading-relaxed">{feedback.feedback_text}</p>
+      </section>
+
+      {/* 2. One priority fix */}
+      <section className="rounded-2xl border border-primary/30 bg-accent/40 p-5">
+        <h2 className="text-sm font-semibold text-accent-foreground">Your one priority fix</h2>
+        <p className="mt-2 leading-relaxed">{feedback.one_priority_fix}</p>
+      </section>
+
+      {/* 3. What worked */}
+      {feedback.strengths.length > 0 && (
+        <section className="rounded-2xl border bg-card p-5">
+          <h2 className="text-sm font-semibold">What worked</h2>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 leading-relaxed">
+            {feedback.strengths.map((s, i) => (
+              <li key={i}>{s}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* 4. Issues with the user's own words */}
+      {feedback.issues.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-sm font-semibold">Worth a second look</h2>
+          {feedback.issues.map((issue, i) => (
+            <div key={i} className="rounded-2xl border bg-card p-5">
+              <p className="text-xs text-muted-foreground">{issue.metric}</p>
+              <blockquote className="mt-2 border-l-2 border-primary/40 pl-3 italic">
+                “{issue.quote}”
+              </blockquote>
+              <p className="mt-3 leading-relaxed">{issue.problem}</p>
+              <p className="mt-2 leading-relaxed">
+                <span className="font-medium">Try: </span>
+                {issue.fix}
+              </p>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {/* 5. Six metric scores */}
+      <section className="rounded-2xl border bg-card p-5">
+        <h2 className="text-sm font-semibold">Scores</h2>
+        <ul className="mt-3 divide-y">
+          {METRICS.map((metric) => (
+            <li key={metric} className="py-3">
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+                  <span className="font-medium">{metric}</span>
+                  <span className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <ScoreDots score={feedback.scores[metric]} />
+                    {feedback.scores[metric]}/5
+                  </span>
+                </summary>
+                <p className="mt-2 text-sm text-muted-foreground group-open:hidden">
+                  {feedback.justifications?.[metric]}
+                </p>
+                <div className="mt-2 hidden space-y-2 text-sm group-open:block">
+                  <p>{feedback.justifications?.[metric]}</p>
+                  <p className="rounded-lg bg-secondary p-3 text-muted-foreground">
+                    <span className="font-medium text-foreground">What this means: </span>
+                    {METRIC_MEANINGS[metric]}
+                  </p>
+                </div>
+              </details>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-xs text-muted-foreground">Tap a score to see what it measures.</p>
+      </section>
+
+      {attempt && <YourAnswer body={attempt.body} />}
+
+      {/* 6. Revise */}
+      <Link
+        href={`/revise/${attemptId}`}
+        className={buttonVariants({ size: "lg", className: "h-12 w-full text-base" })}
+      >
+        Revise
+      </Link>
+    </div>
+  );
+}
+
+function ScoreDots({ score }: { score: number }) {
+  return (
+    <span className="flex gap-1" aria-hidden="true">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <span
+          key={n}
+          className={cn("size-2 rounded-full", n <= score ? "bg-primary" : "bg-border")}
+        />
+      ))}
+    </span>
+  );
+}
+
+function YourAnswer({ body }: { body: string }) {
+  return (
+    <details className="rounded-2xl border bg-card p-5">
+      <summary className="cursor-pointer text-sm font-semibold">Your answer</summary>
+      <p className="mt-3 whitespace-pre-wrap leading-relaxed text-muted-foreground">{body}</p>
+    </details>
+  );
+}
