@@ -1,0 +1,314 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "prompt": "Explain “rizz,” “skibidi,” and “sigma” to a 70-year-old who still calls the internet “the web” and thinks TikTok is a clock. Make them actually understand the social hierarchy behind each word.",
+      "answers": [
+        {
+          "label": "A",
+          "type": "Bad clarity / confusing",
+          "text": "Rizz is like when you have the thing and skibidi is the other thing that goes with the brainrot and sigma is the lone wolf but also the grindset so basically the hierarchy is rizz at the top then sigma then skibidi at the bottom but sometimes skibidi is funny so it’s complicated.",
+          "scores": {
+            "Comprehensibility": 0,
+            "Logical Coherence": 1,
+            "Relevance": 3,
+            "Audience Appropriateness": 1,
+            "Sufficiency": 2,
+            "Accuracy": 3
+          },
+          "feedback": "This one never actually explains anything. “The thing” and “the other thing” are placeholders, and “brainrot” and “grindset” are used without being defined, so a 70-year-old has no way to decode them. The ranking at the end contradicts itself (“sometimes skibidi is funny so it’s complicated”) and gives no reason for the order. Pick one familiar picture, such as a schoolyard, define each word through it in one plain sentence, and only then give the ranking with a reason."
+        },
+        {
+          "label": "B",
+          "type": "Too much jargon",
+          "text": "Rizz denotes high charisma capital in short-form video mating markets. Skibidi functions as absurdist meme-signifier within Gen Alpha semiotic cascades. Sigma represents the non-conformist status strategy outside traditional dominance hierarchies. The resulting prestige ordering is fluid, platform-dependent, and subject to rapid meme decay.",
+          "scores": {
+            "Comprehensibility": 1,
+            "Logical Coherence": 4,
+            "Relevance": 3,
+            "Audience Appropriateness": 2,
+            "Sufficiency": 3,
+            "Accuracy": 3
+          },
+          "feedback": "Though this explanation has a pretty good amount of logical coherence, it uses a lot of jargons. Try to make her understand these simple terms using simple language. By your current explanation, a layman needs to understand a lot of bridging concepts in order to understand the very thing you intended to explain. That makes your explanation a high barrier explanation. I’d recommend you to prioritize simplicity."
+        },
+        {
+          "label": "C",
+          "type": "Wrong audience adaptation",
+          "text": "Yo unc, rizz is when you got that aura and the girls are simping, skibidi is pure Ohio brainrot, and sigma is when you ghost everyone and stack paper in silence. Basically the hierarchy is: sigma > rizz > NPC > skibidi. You feel me?",
+          "scores": {
+            "Comprehensibility": 1,
+            "Logical Coherence": 2,
+            "Relevance": 3,
+            "Audience Appropriateness": 0,
+            "Sufficiency": 2,
+            "Accuracy": 2
+          },
+          "feedback": "This is written for the wrong person. A 70-year-old will not know “aura”, “simping”, “Ohio”, “NPC” or even “unc”, so the slang is being used to explain slang. The ranking (sigma > rizz > NPC > skibidi) is stated as bare symbols with no reasoning, which fails the task of making them understand the social hierarchy. The casual “You feel me?” tone also risks coming across as mocking. Swap every slang word for something from this person’s own world and explain why each ranks where it does."
+        },
+        {
+          "label": "D",
+          "type": "Excellent explanation",
+          "text": "Imagine the schoolyard ranking system, but updated for phones. “Rizz” is pure charm , the ability to make someone smile and lean in without trying too hard. The kid who could talk to anyone and make it look easy. “Sigma” is the quiet one who doesn’t join the popular table on purpose. He does his own thing, seems unbothered, and somehow ends up respected for it. “Skibidi” is the pure nonsense word that makes no sense but the younger kids repeat it until it becomes the joke. It’s not high status; it’s just loud and random. So the current ranking in their world is roughly: quiet competence (sigma) and real charm (rizz) sit higher than loud nonsense (skibidi). The nonsense is popular the way silly playground chants were popular — everyone knows it, almost no one actually looks up to it.",
+          "scores": {
+            "Comprehensibility": 5,
+            "Logical Coherence": 5,
+            "Relevance": 5,
+            "Audience Appropriateness": 5,
+            "Sufficiency": 5,
+            "Accuracy": 5
+          },
+          "feedback": "This works because it anchors everything in a picture the 70-year-old already owns, the schoolyard. Each term is defined through a kind of kid (the easy talker, the quiet respected one, the loud nonsense-repeater), and the hierarchy is stated with a reason. The playground-chant comparison also explains why skibidi is popular but not respected. It stays short and relevant with no unexplained slang."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Explain why calling someone “unc” is both an insult and a weird form of affection, and why Gen Z finds it funny when millennials get offended by it.",
+      "answers": [
+        {
+          "label": "A",
+          "type": "Bad clarity / confusing",
+          "text": "Unc means uncle but also old so it’s bad but also soft so it’s good and millennials get mad because they think it’s mean but it’s not really.",
+          "scores": {
+            "Comprehensibility": 1,
+            "Logical Coherence": 1,
+            "Relevance": 3,
+            "Audience Appropriateness": 2,
+            "Sufficiency": 1,
+            "Accuracy": 2
+          },
+          "feedback": "The core intuition is present but the explanation never rises above fragmented assertions. No clear mechanism is given for why the word can be both insult and affection, nor why the generational reaction difference exists. A reader leaves more confused than informed."
+        },
+        {
+          "label": "B",
+          "type": "Too much jargon",
+          "text": "“Unc” operates as a dual-valence kinship term that simultaneously indexes chronological otherness and paradoxical intimacy within Gen Z’s age-graded status hierarchy, producing humorous asymmetry when the target belongs to the preceding cohort.",
+          "scores": {
+            "Comprehensibility": 1,
+            "Logical Coherence": 4,
+            "Relevance": 4,
+            "Audience Appropriateness": 1,
+            "Sufficiency": 3,
+            "Accuracy": 4
+          },
+          "feedback": "Academically precise and internally coherent, but the dense sociological framing makes the explanation inaccessible. The lived, conversational reality of the term is completely lost."
+        },
+        {
+          "label": "C",
+          "type": "Wrong audience adaptation",
+          "text": "It’s giving “boomer” but softer. You’re just washed, no cap. Millennials stay pressed because they still think slang has to be respectful.",
+          "scores": {
+            "Comprehensibility": 2,
+            "Logical Coherence": 2,
+            "Relevance": 3,
+            "Audience Appropriateness": 1,
+            "Sufficiency": 2,
+            "Accuracy": 3
+          },
+          "feedback": "Written entirely in the voice of the in-group. It assumes the listener already swims in Gen Z slang and therefore fails as an explanation *to* someone outside that group (or even to a millennial trying to understand the reaction)."
+        },
+        {
+          "label": "D",
+          "type": "Excellent explanation",
+          "text": "“Unc” started as short for “uncle” — the slightly older relative who is still family, still cared about, but no longer cool. When Gen Z calls someone “unc” they are saying two things at once: “You’re past your prime in our eyes” and “we’re still claiming you as one of ours.” That’s why it stings and softens at the same time. Millennials often hear only the insult and miss the affectionate half. Gen Z finds the over-reaction funny because, to them, the word was never pure attack — it was a teasing claim of kinship with a side of “you’re getting old.”",
+          "scores": {
+            "Comprehensibility": 5,
+            "Logical Coherence": 5,
+            "Relevance": 5,
+            "Audience Appropriateness": 5,
+            "Sufficiency": 5,
+            "Accuracy": 5
+          },
+          "feedback": "Clear, layered, and emotionally precise. It explains both the dual valence of the word and the exact source of the generational mismatch without condescension or jargon."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Explain “runway” and “burn rate” to a broke college student who just maxed out their credit card on a “once-in-a-lifetime” trip, in a way that makes them feel the dread.",
+      "answers": [
+        {
+          "label": "A",
+          "type": "Bad clarity / confusing",
+          "text": "Runway is how long you can fly before you crash and burn rate is how fast the fire is and you just spent the fuel on a trip so now the plane is going down.",
+          "scores": {
+            "Comprehensibility": 2,
+            "Logical Coherence": 2,
+            "Relevance": 3,
+            "Audience Appropriateness": 3,
+            "Sufficiency": 2,
+            "Accuracy": 2
+          },
+          "feedback": "The airplane metaphor is attempted but never stabilized. “Burn rate is how fast the fire is” is especially muddy. The dread is gestured at but not made concrete or personal."
+        },
+        {
+          "label": "B",
+          "type": "Too much jargon",
+          "text": "Your current cash position divided by monthly net cash outflow yields remaining runway in months. The absolute value of that monthly outflow is your burn rate. Both metrics have deteriorated sharply post-trip.",
+          "scores": {
+            "Comprehensibility": 2,
+            "Logical Coherence": 5,
+            "Relevance": 4,
+            "Audience Appropriateness": 1,
+            "Sufficiency": 3,
+            "Accuracy": 5
+          },
+          "feedback": "Mathematically clean and correct, but it reads like a finance textbook. A broke college student in emotional free-fall will feel lectured, not understood. The dread is stated rather than felt."
+        },
+        {
+          "label": "C",
+          "type": "Wrong audience adaptation",
+          "text": "In startup terms, you just shortened your runway dramatically while increasing burn. Investors would be concerned about unit economics and path to profitability.",
+          "scores": {
+            "Comprehensibility": 2,
+            "Logical Coherence": 3,
+            "Relevance": 2,
+            "Audience Appropriateness": 0,
+            "Sufficiency": 2,
+            "Accuracy": 3
+          },
+          "feedback": "Completely wrong frame. The listener is not a founder pitching investors; they are a student who just blew their credit limit on a trip. The startup jargon creates distance instead of connection."
+        },
+        {
+          "label": "D",
+          "type": "Excellent explanation",
+          "text": "Think of your bank account as the fuel left in the tank. “Burn rate” is how fast you’re using that fuel every month — rent, food, the minimum payments you now owe on that card. “Runway” is simply how many months you have left before the tank hits empty if nothing changes. You just poured a large part of the remaining fuel into one beautiful, unrepeatable trip. The tank is lighter. The months are fewer. And the monthly drain didn’t get smaller — it got a little heavier because of the debt. That’s the quiet dread: the trip was real, the photos are real, and the runway just got shorter while you weren’t looking.",
+          "scores": {
+            "Comprehensibility": 5,
+            "Logical Coherence": 5,
+            "Relevance": 5,
+            "Audience Appropriateness": 5,
+            "Sufficiency": 5,
+            "Accuracy": 5
+          },
+          "feedback": "The metaphor is simple, consistent, and emotionally calibrated. It makes the abstract terms visceral without condescension and delivers the exact feeling of quiet dread the prompt asked for."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Explain why “you’re not actually touching anything” (electron clouds, Pauli exclusion) to a person who just stubbed their toe and is currently in physical pain.",
+      "answers": [
+        {
+          "label": "A",
+          "type": "Bad clarity / confusing",
+          "text": "The electrons are waving and the clouds don’t touch so the pain is just the force fields pushing and the toe isn’t really hitting the table it’s the repulsion.",
+          "scores": {
+            "Comprehensibility": 1,
+            "Logical Coherence": 2,
+            "Relevance": 3,
+            "Audience Appropriateness": 2,
+            "Sufficiency": 2,
+            "Accuracy": 3
+          },
+          "feedback": "The scientific intuition is roughly present but the explanation is jumbled and never settles. A person in acute pain will not be able to extract a clear idea from this."
+        },
+        {
+          "label": "B",
+          "type": "Too much jargon",
+          "text": "Macroscopic contact is an emergent phenomenon arising from electromagnetic repulsion between electron orbitals governed by the Pauli exclusion principle; no fermion wavefunctions overlap, hence no literal touching occurs.",
+          "scores": {
+            "Comprehensibility": 0,
+            "Logical Coherence": 5,
+            "Relevance": 3,
+            "Audience Appropriateness": 0,
+            "Sufficiency": 3,
+            "Accuracy": 5
+          },
+          "feedback": "Technically excellent and precise, but completely unusable for someone hopping on one foot in pain. The language creates a wall instead of a bridge."
+        },
+        {
+          "label": "C",
+          "type": "Wrong audience adaptation",
+          "text": "Bro, atoms are mostly empty space and the electrons are like, “nah we don’t mix,” so technically you never touch anything. Wild, right? Anyway, ice it.",
+          "scores": {
+            "Comprehensibility": 3,
+            "Logical Coherence": 2,
+            "Relevance": 2,
+            "Audience Appropriateness": 1,
+            "Sufficiency": 2,
+            "Accuracy": 3
+          },
+          "feedback": "The tone is casual and slightly dismissive of the person’s current pain. It prioritizes being “cool” over being useful or empathetic in the moment."
+        },
+        {
+          "label": "D",
+          "type": "Excellent explanation",
+          "text": "The pain is completely real. Nothing about this next sentence takes that away. When your toe hit the table, the outer electrons of your skin and the outer electrons of the wood pushed against each other so hard that neither set could occupy the same space. That fierce push is what you felt as impact. In the strictest physical sense, the atoms never intermingled — they only repelled. But the repulsion was strong enough to bruise tissue and light up every pain receptor you have. So you are not “touching” in the way we casually mean it, yet the universe still found a perfectly effective way to hurt you.",
+          "scores": {
+            "Comprehensibility": 5,
+            "Logical Coherence": 5,
+            "Relevance": 5,
+            "Audience Appropriateness": 5,
+            "Sufficiency": 5,
+            "Accuracy": 5
+          },
+          "feedback": "Opens by validating the pain, then delivers the science in plain language, and closes the loop so the listener feels both informed and respected. Excellent emotional and intellectual calibration."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Explain the Fermi Paradox to a conspiracy theorist who is 100% sure aliens are already here and the government is hiding them in Antarctica. Leave them slightly less certain.",
+      "answers": [
+        {
+          "label": "A",
+          "type": "Bad clarity / confusing",
+          "text": "Fermi asked where is everybody and the answer is maybe they’re hiding in Antarctica or maybe the galaxy is empty or maybe we’re first so the paradox is both solved and not solved.",
+          "scores": {
+            "Comprehensibility": 2,
+            "Logical Coherence": 1,
+            "Relevance": 3,
+            "Audience Appropriateness": 2,
+            "Sufficiency": 2,
+            "Accuracy": 2
+          },
+          "feedback": "Throws several possible resolutions at the wall without structure. The listener is left with a vague “maybe this, maybe that” instead of a sharpened question."
+        },
+        {
+          "label": "B",
+          "type": "Too much jargon",
+          "text": "The Fermi paradox quantifies the tension between the Drake equation’s high prior for detectable extraterrestrial civilizations and the Great Silence observed across electromagnetic and artifact surveys.",
+          "scores": {
+            "Comprehensibility": 1,
+            "Logical Coherence": 4,
+            "Relevance": 3,
+            "Audience Appropriateness": 1,
+            "Sufficiency": 3,
+            "Accuracy": 5
+          },
+          "feedback": "Correct and compact for a scientific audience, but opaque and slightly condescending to someone whose working theory is “they’re in Antarctica.” It does nothing to engage the existing belief."
+        },
+        {
+          "label": "C",
+          "type": "Wrong audience adaptation",
+          "text": "The Fermi Paradox is just mainstream science gaslighting you. Of course they’re here. Antarctica is the obvious black site. Wake up.",
+          "scores": {
+            "Comprehensibility": 3,
+            "Logical Coherence": 1,
+            "Relevance": 1,
+            "Audience Appropriateness": 0,
+            "Sufficiency": 1,
+            "Accuracy": 0
+          },
+          "feedback": "This simply agrees with the conspiracy and abandons the actual task. It neither explains the paradox nor introduces any productive uncertainty."
+        },
+        {
+          "label": "D",
+          "type": "Excellent explanation",
+          "text": "The Fermi Paradox is simply this question: if the universe is old and big and the ingredients for life are common, why do we see no clear, unambiguous signs of anyone else? Your answer — that they are already here and deliberately hidden in Antarctica — is one possible resolution. It is not crazy on its face. But notice what it requires: a civilization advanced enough to cross interstellar distances, yet so perfectly secretive that not one piece of debris, signal, or independent leak has ever surfaced in a way that survives scrutiny. That level of perfect control is possible. It is also an extraordinarily strong claim. The paradox doesn’t disappear if the aliens are hiding; it just moves. Now the question becomes: why would a species capable of reaching us choose absolute silence and zero mistakes for decades? I’m not saying your theory is impossible. I’m only saying the silence is still doing a lot of work — whether the silence is cosmic or enforced.",
+          "scores": {
+            "Comprehensibility": 5,
+            "Logical Coherence": 5,
+            "Relevance": 5,
+            "Audience Appropriateness": 5,
+            "Sufficiency": 5,
+            "Accuracy": 5
+          },
+          "feedback": "Respects the listener’s existing belief, reframes the paradox without dismissing it, and gently relocates the burden of proof. Leaves the person slightly less certain exactly as requested, without arrogance or ridicule."
+        }
+      ]
+    }
+  ]
+}

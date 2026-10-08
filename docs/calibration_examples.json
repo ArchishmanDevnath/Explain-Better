@@ -1,0 +1,67 @@
+{
+  "_note": "Few-shot calibration examples for the production prompt. Kept SEPARATE from golden_set.json so the evaluation set stays clean. Never copy golden_set.json items into this file.",
+  "items": [
+    {
+      "id": 2,
+      "prompt": "Translate the entire concept of “delulu is the solulu” into the language of a Stoic philosopher from 180 AD without losing the modern irony.",
+      "answers": [
+        {
+          "label": "A",
+          "type": "Bad clarity / confusing",
+          "text": "The delusion is the solution because if you believe hard enough the universe rearranges and the preferred indifferents become preferred, or something like that, according to the logos.",
+          "scores": {
+            "Comprehensibility": 1,
+            "Logical Coherence": 1,
+            "Relevance": 2,
+            "Audience Appropriateness": 2,
+            "Sufficiency": 1,
+            "Accuracy": 2
+          },
+          "feedback": "The answer collapses into vague circularity. It name-drops Stoic vocabulary (“preferred indifferents,” “logos”) without defining or deploying them usefully, and the core idea — that deliberate self-deception can sometimes function as a practical tool — never becomes clear. A reader unfamiliar with either modern slang or Stoicism is left with almost nothing coherent."
+        },
+        {
+          "label": "B",
+          "type": "Too much jargon",
+          "text": "The cognitive distortion of positive illusion, when maintained with sufficient intensity, functions as a pragmatic heuristic that alters affective valence and thereby increases the probability of preferred external outcomes within the domain of preferred indifferents.",
+          "scores": {
+            "Comprehensibility": 1,
+            "Logical Coherence": 4,
+            "Relevance": 3,
+            "Audience Appropriateness": 1,
+            "Sufficiency": 3,
+            "Accuracy": 4
+          },
+          "feedback": "Logically tight and technically accurate, but the language is pure academic psychology and modern Stoic commentary. It would be unintelligible to anyone expecting the voice of a 2nd-century philosopher. The modern irony is completely buried under jargon."
+        },
+        {
+          "label": "C",
+          "type": "Wrong audience adaptation",
+          "text": "Bro, Marcus Aurelius would have said “delulu is the solulu” because manifestation is just Stoicism with better branding. Just vibe and the cosmos will match your frequency.",
+          "scores": {
+            "Comprehensibility": 2,
+            "Logical Coherence": 1,
+            "Relevance": 2,
+            "Audience Appropriateness": 0,
+            "Sufficiency": 1,
+            "Accuracy": 1
+          },
+          "feedback": "This is written in 2020s internet voice, not the measured, slightly ironic register of a Stoic writing in 180 AD. It also flattens the concept into modern “manifestation” clichés that no actual Stoic would endorse. Completely wrong audience and tone."
+        },
+        {
+          "label": "D",
+          "type": "Excellent explanation",
+          "text": "“To hold a belief contrary to present evidence, and to hold it steadily, is not always vice. Sometimes the mind that refuses to accept the apparent limits of fortune creates, by that very refusal, a new path that fortune had not yet revealed. Thus the deliberate, almost comic, insistence on an unlikely good may become the very instrument by which the good is made actual. The wise man smiles at the absurdity — and continues.”",
+          "scores": {
+            "Comprehensibility": 5,
+            "Logical Coherence": 5,
+            "Relevance": 5,
+            "Audience Appropriateness": 5,
+            "Sufficiency": 5,
+            "Accuracy": 5
+          },
+          "feedback": "Perfect register. It captures both the practical optimism and the self-aware absurdity of “delulu is the solulu” while remaining recognizably Stoic in diction, cadence, and philosophical framing. The irony is preserved without modern slang or anachronism."
+        }
+      ]
+    }
+  ]
+}

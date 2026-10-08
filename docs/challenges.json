@@ -1,0 +1,322 @@
+[
+  {
+    "title": "Rizz, skibidi, sigma for a 70-year-old",
+    "prompt": "Explain “rizz,” “skibidi,” and “sigma” to a 70-year-old who still calls the internet “the web” and thinks TikTok is a clock. Make them actually understand the social hierarchy behind each word.",
+    "type": "explain",
+    "topic": "internet slang",
+    "difficulty": 3,
+    "audience": "70-year-old who calls the internet “the web”"
+  },
+  {
+    "title": "Delulu is the solulu, Stoic edition",
+    "prompt": "Translate the entire concept of “delulu is the solulu” into the language of a Stoic philosopher from 180 AD without losing the modern irony.",
+    "type": "constraint",
+    "topic": "philosophy",
+    "difficulty": 3,
+    "audience": "Stoic philosopher from 180 AD"
+  },
+  {
+    "title": "Why “unc” is insult and affection",
+    "prompt": "Explain why calling someone “unc” is both an insult and a weird form of affection, and why Gen Z finds it funny when millennials get offended by it.",
+    "type": "explain",
+    "topic": "culture",
+    "difficulty": 2,
+    "audience": "someone who has never heard the term"
+  },
+  {
+    "title": "Runway and burn rate for a broke student",
+    "prompt": "Explain “runway” and “burn rate” to a broke college student who just maxed out their credit card on a “once-in-a-lifetime” trip, in a way that makes them feel the dread.",
+    "type": "explain",
+    "topic": "economics",
+    "difficulty": 2,
+    "audience": "broke college student"
+  },
+  {
+    "title": "You’re not actually touching anything",
+    "prompt": "Explain why “you’re not actually touching anything” (electron clouds, Pauli exclusion) to a person who just stubbed their toe and is currently in physical pain.",
+    "type": "explain",
+    "topic": "science",
+    "difficulty": 3,
+    "audience": "person in pain from a stubbed toe"
+  },
+  {
+    "title": "Fermi Paradox for a conspiracy theorist",
+    "prompt": "Explain the Fermi Paradox to a conspiracy theorist who is 100% sure aliens are already here and the government is hiding them in Antarctica. Leave them slightly less certain.",
+    "type": "explain",
+    "topic": "science",
+    "difficulty": 3,
+    "audience": "conspiracy theorist"
+  },
+  {
+    "title": "Why a tax cut can raise inflation",
+    "prompt": "Explain why a tax cut can raise inflation to a 10-year-old, without using the word “money”.",
+    "type": "constraint",
+    "topic": "economics",
+    "difficulty": 3,
+    "audience": "10-year-old"
+  },
+  {
+    "title": "Compound interest at 22 vs 32",
+    "prompt": "Explain compound interest to a 22-year-old who thinks “2% a year is basically nothing.” Make them feel why starting ten years earlier beats saving more later.",
+    "type": "explain",
+    "topic": "economics",
+    "difficulty": 2,
+    "audience": "skeptical 22-year-old"
+  },
+  {
+    "title": "Vaccines for a worried parent",
+    "prompt": "Explain how a vaccine works to a parent who believes “it’s just giving my kid the disease.” Do not be condescending.",
+    "type": "explain",
+    "topic": "health",
+    "difficulty": 3,
+    "audience": "worried parent"
+  },
+  {
+    "title": "Monty Hall for a confident friend",
+    "prompt": "Explain why switching doors in the Monty Hall problem gives a 2/3 chance, to a friend with a science degree who is certain it’s 50/50.",
+    "type": "explain",
+    "topic": "math",
+    "difficulty": 3,
+    "audience": "friend who is certain it’s 50/50"
+  },
+  {
+    "title": "API for a restaurant owner",
+    "prompt": "Explain what an API is to a restaurant owner using only things that happen inside a restaurant.",
+    "type": "analogy",
+    "topic": "technology",
+    "difficulty": 2,
+    "audience": "non-technical restaurant owner"
+  },
+  {
+    "title": "Neural networks without the brain",
+    "prompt": "Explain how a neural network learns to a 12-year-old, without using the words “brain” or “neuron”.",
+    "type": "constraint",
+    "topic": "technology",
+    "difficulty": 3,
+    "audience": "12-year-old"
+  },
+  {
+    "title": "Blockchain for your grandmother",
+    "prompt": "Explain what a blockchain is to your grandmother in under 60 words, without using the words “crypto” or “digital”.",
+    "type": "constraint",
+    "topic": "technology",
+    "difficulty": 3,
+    "audience": "grandmother"
+  },
+  {
+    "title": "WWI causes in two minutes",
+    "prompt": "Summarize the causes of World War I for an executive with two minutes before a meeting. They should remember exactly one idea afterwards.",
+    "type": "summarize",
+    "topic": "history",
+    "difficulty": 2,
+    "audience": "busy executive"
+  },
+  {
+    "title": "Why Rome ‘fell’",
+    "prompt": "Explain why the Western Roman Empire ended to someone who thinks one barbarian invasion brought it down in a single day.",
+    "type": "explain",
+    "topic": "history",
+    "difficulty": 2,
+    "audience": "history beginner"
+  },
+  {
+    "title": "Cricket vs chess",
+    "prompt": "Make the case that cricket is more strategic than chess, to a chess master who has never watched a match.",
+    "type": "argue",
+    "topic": "sports",
+    "difficulty": 3,
+    "audience": "chess master who has never watched cricket"
+  },
+  {
+    "title": "Offside rule mid-argument",
+    "prompt": "Explain the offside rule in football to a friend who just walked in angry about a disallowed goal and thinks the referee is blind.",
+    "type": "explain",
+    "topic": "sports",
+    "difficulty": 2,
+    "audience": "angry friend"
+  },
+  {
+    "title": "Browning is not burning",
+    "prompt": "Explain the Maillard reaction to a home cook who thinks browning is “just burning a little.” Tell them why it tastes better, not just that it does.",
+    "type": "explain",
+    "topic": "cuisine",
+    "difficulty": 2,
+    "audience": "home cook"
+  },
+  {
+    "title": "Salt in a cake",
+    "prompt": "Explain why a pinch of salt makes a cake taste sweeter to a child who thinks adding salt to dessert is a mistake.",
+    "type": "explain",
+    "topic": "cuisine",
+    "difficulty": 2,
+    "audience": "child"
+  },
+  {
+    "title": "The trolley problem for a practical person",
+    "prompt": "Explain the trolley problem to a practical person who keeps saying “I’d just brake.” Show them what the question is really testing.",
+    "type": "explain",
+    "topic": "philosophy",
+    "difficulty": 2,
+    "audience": "practical person"
+  },
+  {
+    "title": "Zeno’s paradox for a sprinter",
+    "prompt": "Explain Zeno’s paradox of Achilles and the tortoise to a sprinter who thinks it’s silly, then show why the maths dissolves it.",
+    "type": "explain",
+    "topic": "philosophy",
+    "difficulty": 3,
+    "audience": "competitive sprinter"
+  },
+  {
+    "title": "Opportunity cost without money",
+    "prompt": "Explain opportunity cost to a teenager choosing between two weekend plans, without mentioning money.",
+    "type": "constraint",
+    "topic": "economics",
+    "difficulty": 1,
+    "audience": "teenager"
+  },
+  {
+    "title": "First past the post",
+    "prompt": "Explain how a “first past the post” election can pick a winner most voters did not choose, to someone who thinks the most votes always means majority support.",
+    "type": "explain",
+    "topic": "politics",
+    "difficulty": 3,
+    "audience": "someone who thinks most votes means majority"
+  },
+  {
+    "title": "Correlation after a logo change",
+    "prompt": "Explain correlation versus causation to a startup founder whose sales rose right after they changed their logo.",
+    "type": "explain",
+    "topic": "statistics",
+    "difficulty": 2,
+    "audience": "startup founder"
+  },
+  {
+    "title": "What a p-value is not",
+    "prompt": "Explain what a p-value means to a journalist who wants to write “there is a 5% chance the result is a fluke.” Show them what is wrong with that sentence.",
+    "type": "explain",
+    "topic": "statistics",
+    "difficulty": 3,
+    "audience": "journalist"
+  },
+  {
+    "title": "Inflation with a pizza party",
+    "prompt": "Explain inflation to a 10-year-old using a pizza party.",
+    "type": "analogy",
+    "topic": "economics",
+    "difficulty": 1,
+    "audience": "10-year-old"
+  },
+  {
+    "title": "Why the sky is blue, after three whys",
+    "prompt": "Explain why the sky is blue to a 5-year-old who has just said “but why?” for the third time.",
+    "type": "simplify",
+    "topic": "science",
+    "difficulty": 1,
+    "audience": "5-year-old"
+  },
+  {
+    "title": "Black holes are not vacuum cleaners",
+    "prompt": "Explain what a black hole is to someone who pictures it as a giant cosmic vacuum cleaner. Fix the picture, don’t just replace it.",
+    "type": "explain",
+    "topic": "science",
+    "difficulty": 2,
+    "audience": "curious beginner"
+  },
+  {
+    "title": "Placebo for a skeptic",
+    "prompt": "Explain the placebo effect to a skeptic who says “so you’re telling me it’s all in my head and I’m lying?”",
+    "type": "explain",
+    "topic": "health",
+    "difficulty": 3,
+    "audience": "offended skeptic"
+  },
+  {
+    "title": "Why willpower is not enough",
+    "prompt": "Explain to a friend who has failed to quit a habit for the fifth time why willpower alone usually fails, without making them feel weak.",
+    "type": "explain",
+    "topic": "psychology",
+    "difficulty": 2,
+    "audience": "discouraged friend"
+  },
+  {
+    "title": "Technical debt for a CEO",
+    "prompt": "Explain technical debt to a CEO who wants a new feature shipped by Friday. Use an analogy they already live with.",
+    "type": "analogy",
+    "topic": "technology",
+    "difficulty": 2,
+    "audience": "CEO"
+  },
+  {
+    "title": "Profitable but out of cash",
+    "prompt": "Explain how a company with growing sales can still run out of cash, to a salesperson proud of closing big deals.",
+    "type": "explain",
+    "topic": "business",
+    "difficulty": 3,
+    "audience": "salesperson with no finance background"
+  },
+  {
+    "title": "Mortgage in one paragraph",
+    "prompt": "Explain what a mortgage is in one paragraph to a 19-year-old who thinks buying a house means paying for it all at once.",
+    "type": "simplify",
+    "topic": "finance",
+    "difficulty": 1,
+    "audience": "19-year-old"
+  },
+  {
+    "title": "Romeo and Juliet in three sentences",
+    "prompt": "Summarize Romeo and Juliet in three sentences so that a cynical teenager actually cares how it ends.",
+    "type": "summarize",
+    "topic": "culture",
+    "difficulty": 1,
+    "audience": "cynical teenager"
+  },
+  {
+    "title": "Why songs get stuck in your head",
+    "prompt": "Explain why a song gets stuck in your head to a friend who is embarrassed that they can’t stop humming a terrible jingle.",
+    "type": "explain",
+    "topic": "psychology",
+    "difficulty": 1,
+    "audience": "embarrassed friend"
+  },
+  {
+    "title": "Ship of Theseus for a mechanic",
+    "prompt": "Explain the Ship of Theseus to a mechanic who has replaced every part of his own motorbike over ten years, and ask him the question he must answer.",
+    "type": "analogy",
+    "topic": "philosophy",
+    "difficulty": 2,
+    "audience": "motorbike mechanic"
+  },
+  {
+    "title": "Weather versus climate",
+    "prompt": "Explain the difference between weather and climate to someone who says “it was freezing last winter, so how can the planet be warming?”",
+    "type": "explain",
+    "topic": "science",
+    "difficulty": 2,
+    "audience": "skeptical neighbour"
+  },
+  {
+    "title": "Why websites can’t email your old password",
+    "prompt": "Explain to a non-technical friend why a website can send you a reset link but can never tell you your old password.",
+    "type": "explain",
+    "topic": "technology",
+    "difficulty": 3,
+    "audience": "non-technical friend"
+  },
+  {
+    "title": "Surge pricing for an angry customer",
+    "prompt": "Explain surge pricing to a customer furious that a ride costs three times more on a rainy night. Help them understand it without trying to make them like it.",
+    "type": "explain",
+    "topic": "economics",
+    "difficulty": 2,
+    "audience": "angry customer"
+  },
+  {
+    "title": "Monsoon for a Londoner",
+    "prompt": "Explain how the Indian monsoon works to a Londoner who thinks “monsoon” just means very heavy rain.",
+    "type": "explain",
+    "topic": "geography",
+    "difficulty": 2,
+    "audience": "Londoner"
+  }
+]
