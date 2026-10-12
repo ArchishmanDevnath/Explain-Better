@@ -5,6 +5,7 @@ export type FeedbackErrorCode =
   | "bad_config"
   | "timeout"
   | "rate_limited"
+  | "quota_exhausted"
   | "safety_block"
   | "empty_response"
   | "truncated"
@@ -13,6 +14,7 @@ export type FeedbackErrorCode =
   | "daily_limit"
   | "high_demand"
   | "too_short"
+  | "too_long"
   | "not_found"
   | "unauthorized"
   | "bad_request"
@@ -26,12 +28,15 @@ export function friendlyFeedbackError(code: FeedbackErrorCode): string {
       return `Our feedback coach is busy right now. Please try again in a minute. ${SAVED}`;
     case "daily_limit":
       return `You've used today's feedback allowance. Come back tomorrow for more. ${SAVED}`;
+    case "quota_exhausted":
     case "high_demand":
       return `We're seeing high demand today, so feedback is paused until tomorrow. ${SAVED}`;
     case "timeout":
       return `That took longer than expected. Please try again. ${SAVED}`;
     case "safety_block":
       return `We couldn't give feedback on this answer. Try rewording it and submitting again. ${SAVED}`;
+    case "too_long":
+      return "That one is over the 400-word limit. Try trimming it a little.";
     case "too_short":
       return "Add a few more words first. A good explanation usually needs at least 15.";
     case "not_found":

@@ -1,46 +1,70 @@
 "use client";
 
+import type { User } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-type AuthState = { status: "loading" | "ready" | "error"; userId: string | null };
+type AuthState = {
+  status: "loading" | "ready" | "error";
+  userId: string | null;
+  isAnonymous: boolean;
+  email: string | null;
+};
+
+const EMPTY: AuthState = { status: "loading", userId: null, isAnonymous: true, email: null };
 
 const AuthContext = createContext<AuthState & { retry: () => void }>({
-  status: "loading",
-  userId: null,
+  ...EMPTY,
   retry: () => {},
 });
 
+function fromUser(user: User | null): AuthState {
+  if (!user) return { ...EMPTY, status: "error" };
+  return {
+    status: "ready",
+    userId: user.id,
+    isAnonymous: user.is_anonymous ?? !user.email,
+    email: user.email ?? null,
+  };
+}
+
 /** Signs people in anonymously on their first visit. No login screen. */
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<AuthState>({ status: "loading", userId: null });
+  const [state, setState] = useState<AuthState>(EMPTY);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
+    const supabase = createClient();
     async function ensureSession() {
       try {
-        const supabase = createClient();
         const { data } = await supabase.auth.getUser();
-        let userId = data.user?.id ?? null;
-        if (!userId) {
+        let user = data.user;
+        if (!user) {
           const { data: signIn, error } = await supabase.auth.signInAnonymously();
           if (error) throw error;
-          userId = signIn.user?.id ?? null;
+          user = signIn.user;
         }
-        if (!cancelled) setState({ status: userId ? "ready" : "error", userId });
+        if (!cancelled) setState(fromUser(user));
       } catch {
-        if (!cancelled) setState({ status: "error", userId: null });
+        if (!cancelled) setState({ ...EMPTY, status: "error" });
       }
     }
     ensureSession();
+    // Keep in sync after email confirmation, log in or sign out.
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (cancelled) return;
+      if (event === "USER_UPDATED" || event === "SIGNED_IN") setState(fromUser(session?.user ?? null));
+      if (event === "SIGNED_OUT") setState(EMPTY);
+    });
     return () => {
       cancelled = true;
+      sub.subscription.unsubscribe();
     };
   }, [attempt]);
 
   const retry = useCallback(() => {
-    setState({ status: "loading", userId: null });
+    setState(EMPTY);
     setAttempt((n) => n + 1);
   }, []);
 

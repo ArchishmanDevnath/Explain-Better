@@ -12,7 +12,7 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
   return (
     <Link
       href={`/challenge/${challenge.slug}`}
-      className="block rounded-xl border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-accent/30"
+      className="block rounded-xl border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
       <h3 className="font-medium leading-snug">{challenge.title}</h3>
       <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{challenge.prompt}</p>

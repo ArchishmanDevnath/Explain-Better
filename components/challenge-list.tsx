@@ -20,7 +20,7 @@ function Chip({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "rounded-full border px-3 py-1.5 text-sm capitalize transition-colors",
+        "rounded-full border px-3 py-1.5 text-sm capitalize transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
         active ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-accent/40",
       )}
     >

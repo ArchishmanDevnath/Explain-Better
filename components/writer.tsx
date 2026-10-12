@@ -14,14 +14,15 @@ import {
   WORDS_HARD_CAP,
   WORDS_MIN,
 } from "@/lib/constants";
+import { track } from "@/lib/analytics";
 import { countWords } from "@/lib/scoring";
 import { createClient } from "@/lib/supabase/client";
 import type { Challenge } from "@/lib/types";
 
 type SaveState = "idle" | "saving" | "saved" | "local";
 
-function draftKey(challengeId: string) {
-  return `eb:draft:${challengeId}`;
+function draftKey(challengeId: string, parentAttemptId?: string) {
+  return parentAttemptId ? `eb:draft:${challengeId}:${parentAttemptId}` : `eb:draft:${challengeId}`;
 }
 
 function readLocal(key: string): string {
@@ -49,10 +50,25 @@ function wordGuide(words: number): string {
   return `${words} words. Nice length.`;
 }
 
-export function Writer({ challenge }: { challenge: Challenge }) {
+export function Writer({
+  challenge,
+  parentAttemptId,
+  initialBody,
+}: {
+  challenge: Challenge;
+  /** Set when revising: the attempt being improved. */
+  parentAttemptId?: string;
+  /** Starting text when there is no saved draft (the original answer, for revisions). */
+  initialBody?: string;
+}) {
   const router = useRouter();
   const auth = useAuth();
-  const key = draftKey(challenge.id);
+  const key = draftKey(challenge.id, parentAttemptId);
+  const isRevision = Boolean(parentAttemptId);
+
+  useEffect(() => {
+    track(isRevision ? "revision_started" : "challenge_started", { challenge: challenge.slug });
+  }, [isRevision, challenge.slug]);
 
   const [body, setBody] = useState("");
   const [loaded, setLoaded] = useState(false);
@@ -73,18 +89,20 @@ export function Writer({ challenge }: { challenge: Challenge }) {
           .from("drafts")
           .select("body")
           .eq("challenge_id", challenge.id)
+          .filter("parent_attempt_id", parentAttemptId ? "eq" : "is", parentAttemptId ?? null)
           .maybeSingle();
         text = data?.body ?? "";
       }
       if (cancelled) return;
-      if (text) setBody(text);
+      const start = text || initialBody || "";
+      if (start) setBody(start);
       setLoaded(true);
     }
     load();
     return () => {
       cancelled = true;
     };
-  }, [auth.status, challenge.id, key, loaded]);
+  }, [auth.status, challenge.id, key, loaded, initialBody, parentAttemptId]);
 
   useEffect(() => () => clearTimeout(saveTimer.current), []);
 
@@ -99,8 +117,13 @@ export function Writer({ challenge }: { challenge: Challenge }) {
       const { error } = await createClient()
         .from("drafts")
         .upsert(
-          { challenge_id: challenge.id, body: text, updated_at: new Date().toISOString() },
-          { onConflict: "user_id,challenge_id" },
+          {
+            challenge_id: challenge.id,
+            parent_attempt_id: parentAttemptId ?? null,
+            body: text,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "user_id,challenge_id,parent_attempt_id" },
         );
       setSaveState(error ? "local" : "saved");
     }, DRAFT_SAVE_DEBOUNCE_MS);
@@ -135,7 +158,12 @@ export function Writer({ challenge }: { challenge: Challenge }) {
     const supabase = createClient();
     const { data, error } = await supabase
       .from("attempts")
-      .insert({ challenge_id: challenge.id, body, word_count: words })
+      .insert({
+        challenge_id: challenge.id,
+        parent_attempt_id: parentAttemptId ?? null,
+        body,
+        word_count: words,
+      })
       .select("id")
       .single();
     if (error || !data) {
@@ -144,7 +172,12 @@ export function Writer({ challenge }: { challenge: Challenge }) {
       return;
     }
     writeLocal(key, "");
-    void supabase.from("drafts").delete().eq("challenge_id", challenge.id);
+    void supabase
+      .from("drafts")
+      .delete()
+      .eq("challenge_id", challenge.id)
+      .filter("parent_attempt_id", parentAttemptId ? "eq" : "is", parentAttemptId ?? null);
+    track(isRevision ? "revision_submitted" : "answer_submitted", { challenge: challenge.slug, words });
     router.push(`/feedback/${data.id}`);
   }
 
@@ -196,7 +229,7 @@ export function Writer({ challenge }: { challenge: Challenge }) {
         onClick={onSubmit}
         disabled={submitting || auth.status !== "ready" || !loaded}
       >
-        {submitting ? "Saving…" : auth.status === "loading" ? "Getting ready…" : "Submit for feedback"}
+        {submitting ? "Saving…" : auth.status === "loading" ? "Getting ready…" : isRevision ? "Submit revision" : "Submit for feedback"}
       </Button>
       <p className="text-xs text-muted-foreground">{AI_PRIVACY_NOTE}</p>
     </div>

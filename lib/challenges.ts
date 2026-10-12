@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { CHALLENGE_COLUMNS, type Challenge } from "@/lib/types";
 
@@ -17,7 +18,7 @@ export async function getPublishedChallenges(): Promise<Challenge[] | null> {
 }
 
 /** One challenge, undefined if it doesn't exist, null on a database error. */
-export async function getChallengeBySlug(slug: string): Promise<Challenge | null | undefined> {
+async function loadChallengeBySlug(slug: string): Promise<Challenge | null | undefined> {
   try {
     const supabase = await createClient();
     const { data, error } = await supabase
@@ -32,3 +33,6 @@ export async function getChallengeBySlug(slug: string): Promise<Challenge | null
     return null;
   }
 }
+
+/** Cached per request, so the page and its metadata share one query. */
+export const getChallengeBySlug = cache(loadChallengeBySlug);

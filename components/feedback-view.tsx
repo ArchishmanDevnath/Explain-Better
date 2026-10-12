@@ -4,17 +4,21 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { RetryState } from "@/components/retry-state";
+import { SaveProgressCard } from "@/components/save-progress-card";
+import { FeedbackThumbs } from "@/components/small-forms";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Band } from "@/lib/constants";
+import { track, trackAiError } from "@/lib/analytics";
 import { METRIC_MEANINGS, METRICS } from "@/lib/generated/rubric";
 import { createClient } from "@/lib/supabase/client";
-import type { FeedbackRow } from "@/lib/types";
+import { FEEDBACK_COLUMNS, type FeedbackRow } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type AttemptInfo = {
   id: string;
   body: string;
+  parent_attempt_id: string | null;
   challenges: { title: string; slug: string; audience: string } | null;
 };
 
@@ -25,10 +29,15 @@ type ViewState =
   | { kind: "error"; message: string; canRetry: boolean }
   | { kind: "not_found" };
 
-const FEEDBACK_COLUMNS =
-  "id, attempt_id, scores, justifications, overall, band, strengths, issues, one_priority_fix, audience_fit_note, feedback_text, model, prompt_version, created_at";
 
-const NO_RETRY_ERRORS = new Set(["daily_limit", "high_demand", "too_short", "not_found"]);
+const NO_RETRY_ERRORS = new Set([
+  "daily_limit",
+  "high_demand",
+  "quota_exhausted",
+  "too_short",
+  "too_long",
+  "not_found",
+]);
 
 export function FeedbackView({ attemptId }: { attemptId: string }) {
   const auth = useAuth();
@@ -50,6 +59,7 @@ export function FeedbackView({ attemptId }: { attemptId: string }) {
       if (res.ok && json.feedback) {
         setState({ kind: "ready", feedback: json.feedback as FeedbackRow });
       } else {
+        trackAiError(json.error, "feedback");
         setState({
           kind: "error",
           message: json.message ?? "Couldn't get feedback. Your answer is saved.",
@@ -73,7 +83,7 @@ export function FeedbackView({ attemptId }: { attemptId: string }) {
     const [attemptRes, feedbackRes] = await Promise.all([
       supabase
         .from("attempts")
-        .select("id, body, challenges(title, slug, audience)")
+        .select("id, body, parent_attempt_id, challenges(title, slug, audience)")
         .eq("id", attemptId)
         .maybeSingle(),
       supabase.from("feedback").select(FEEDBACK_COLUMNS).eq("attempt_id", attemptId).maybeSingle(),
@@ -194,6 +204,11 @@ function FeedbackReport({
   feedback: FeedbackRow;
   attemptId: string;
 }) {
+  const isRevision = Boolean(attempt?.parent_attempt_id);
+  useEffect(() => {
+    track("feedback_viewed", { band: feedback.band, revision: isRevision });
+  }, [feedback.id, feedback.band, isRevision]);
+
   return (
     <div className="space-y-5">
       <Header attempt={attempt} />
@@ -283,15 +298,36 @@ function FeedbackReport({
         <p className="mt-2 text-xs text-muted-foreground">Tap a score to see what it measures.</p>
       </section>
 
+      <FeedbackThumbs attemptId={attemptId} initial={feedback.helpful ?? null} />
+
       {attempt && <YourAnswer body={attempt.body} />}
 
-      {/* 6. Revise */}
-      <Link
-        href={`/revise/${attemptId}`}
-        className={buttonVariants({ size: "lg", className: "h-12 w-full text-base" })}
-      >
-        Revise
-      </Link>
+      {/* 6. Revise (or compare, for a revision) */}
+      {attempt?.parent_attempt_id ? (
+        <div className="space-y-2">
+          <Link
+            href={`/compare/${attemptId}`}
+            className={buttonVariants({ size: "lg", className: "h-12 w-full text-base" })}
+          >
+            See before and after
+          </Link>
+          <Link
+            href={`/revise/${attemptId}`}
+            className={buttonVariants({ variant: "outline", className: "h-11 w-full" })}
+          >
+            Revise again
+          </Link>
+        </div>
+      ) : (
+        <Link
+          href={`/revise/${attemptId}`}
+          className={buttonVariants({ size: "lg", className: "h-12 w-full text-base" })}
+        >
+          Revise
+        </Link>
+      )}
+
+      <SaveProgressCard context="feedback" />
     </div>
   );
 }

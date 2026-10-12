@@ -9,27 +9,39 @@ function intFromEnv(name: string, fallback: number): number {
 
 export type LimitResult = "ok" | "daily_limit" | "high_demand";
 
+/** Kinds that count toward personal limits: first tries only (retries are on us). */
+const COUNTED_KINDS = ["feedback", "model_answer"];
+
 /**
- * Per-user limit counts first tries only (retries are on us, not the user).
+ * Per-user and per-IP limits count first tries of feedback and model answers.
  * The global cap counts every call, because every call uses quota.
  */
-export async function checkAiLimits(admin: SupabaseClient, userId: string): Promise<LimitResult> {
+export async function checkAiLimits(
+  admin: SupabaseClient,
+  userId: string,
+  ipHash: string | null,
+): Promise<LimitResult> {
   const since = startOfAppDayIso();
   const userLimit = intFromEnv("AI_USER_DAILY_LIMIT", 10);
+  const ipLimit = intFromEnv("AI_IP_DAILY_LIMIT", 30);
   const globalCap = intFromEnv("AI_GLOBAL_DAILY_CAP", 150);
-
-  const [globalRes, userRes] = await Promise.all([
-    admin.from("ai_calls").select("id", { count: "exact", head: true }).gte("created_at", since),
+  const counted = () =>
     admin
       .from("ai_calls")
       .select("id", { count: "exact", head: true })
-      .eq("user_id", userId)
-      .eq("kind", "feedback")
-      .gte("created_at", since),
+      .in("kind", COUNTED_KINDS)
+      .gte("created_at", since);
+
+  const [globalRes, userRes, ipRes] = await Promise.all([
+    admin.from("ai_calls").select("id", { count: "exact", head: true }).gte("created_at", since),
+    counted().eq("user_id", userId),
+    ipHash ? counted().eq("ip_hash", ipHash) : Promise.resolve({ count: 0, error: null }),
   ]);
-  if (globalRes.error || userRes.error) throw new Error("Could not read AI usage");
+  if (globalRes.error || userRes.error || ipRes.error) throw new Error("Could not read AI usage");
   if ((globalRes.count ?? 0) >= globalCap) return "high_demand";
   if ((userRes.count ?? 0) >= userLimit) return "daily_limit";
+  // People on the same network share an IP, so this limit is looser than the per-user one.
+  if ((ipRes.count ?? 0) >= ipLimit) return "daily_limit";
   return "ok";
 }
 

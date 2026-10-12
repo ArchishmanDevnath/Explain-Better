@@ -1,45 +1,27 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { WORDS_MIN } from "@/lib/constants";
+import { WORDS_HARD_CAP, WORDS_MIN } from "@/lib/constants";
 import { generateFeedback } from "@/lib/feedback";
-import { friendlyFeedbackError, type FeedbackErrorCode } from "@/lib/feedback/messages";
 import { countWords } from "@/lib/scoring";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
 import { checkAiLimits, logAiCalls } from "@/lib/server/ai-usage";
+import { FEEDBACK_COLUMNS, fail, getSessionUser, readSmallJson } from "@/lib/server/http";
 import { hashIp } from "@/lib/server/ip";
 
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
 
-const MAX_BODY_BYTES = 2_000;
 const RequestSchema = z.object({ attemptId: z.uuid() });
-
-const FEEDBACK_COLUMNS =
-  "id, attempt_id, scores, justifications, overall, band, strengths, issues, one_priority_fix, audience_fit_note, feedback_text, model, prompt_version, created_at";
-
-function fail(code: FeedbackErrorCode, status: number) {
-  return NextResponse.json({ error: code, message: friendlyFeedbackError(code) }, { status });
-}
 
 export async function POST(request: Request) {
   // 1. Validate the request (small JSON body with an attempt ID).
-  const length = Number(request.headers.get("content-length") ?? 0);
-  if (length > MAX_BODY_BYTES) return fail("bad_request", 413);
-  let attemptId: string;
-  try {
-    const text = await request.text();
-    if (text.length > MAX_BODY_BYTES) return fail("bad_request", 413);
-    attemptId = RequestSchema.parse(JSON.parse(text)).attemptId;
-  } catch {
-    return fail("bad_request", 400);
-  }
+  const body = await readSmallJson(request, RequestSchema);
+  if (!body) return fail("bad_request", 400);
+  const { attemptId } = body;
 
   try {
     // 2. Who is asking? (session from cookies)
-    const supabase = await createClient();
-    const { data: userData } = await supabase.auth.getUser();
-    const user = userData.user;
+    const { supabase, user } = await getSessionUser();
     if (!user) return fail("unauthorized", 401);
 
     // 3. Load the attempt through RLS, then double-check ownership.
@@ -60,12 +42,15 @@ export async function POST(request: Request) {
       .maybeSingle();
     if (existing.data) return NextResponse.json({ feedback: existing.data });
 
-    if (countWords(attempt.body) < WORDS_MIN) return fail("too_short", 400);
+    const words = countWords(attempt.body);
+    if (words < WORDS_MIN) return fail("too_short", 400);
+    if (words > WORDS_HARD_CAP) return fail("too_long", 400);
     const challenge = Array.isArray(attempt.challenges) ? attempt.challenges[0] : attempt.challenges;
     if (!challenge) return fail("not_found", 404);
 
     // 5. Daily limits.
-    const limit = await checkAiLimits(admin, user.id);
+    const ipHash = hashIp(request.headers);
+    const limit = await checkAiLimits(admin, user.id, ipHash);
     if (limit !== "ok") return fail(limit, 429);
 
     // 6. For revisions, include the earlier answer as context.
@@ -86,10 +71,10 @@ export async function POST(request: Request) {
       answer: attempt.body,
       previous,
     });
-    await logAiCalls(admin, result.calls, user.id, hashIp(request.headers));
+    await logAiCalls(admin, result.calls, user.id, ipHash);
 
     if (!result.ok) {
-      const status = result.error === "rate_limited" ? 429 : 503;
+      const status = result.error === "rate_limited" || result.error === "quota_exhausted" ? 429 : 503;
       return fail(result.error, status);
     }
 
@@ -107,6 +92,7 @@ export async function POST(request: Request) {
         one_priority_fix: f.one_priority_fix,
         audience_fit_note: f.audience_fit_note,
         feedback_text: f.feedback_text,
+        revision_note: f.revision_note,
         model: result.model,
         prompt_version: result.promptVersion,
       },

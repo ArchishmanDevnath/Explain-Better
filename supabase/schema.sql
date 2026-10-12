@@ -197,3 +197,26 @@ create policy "drafts_delete_own" on public.drafts
 -- ai_calls, revision_surveys, pro_waitlist: no policies on purpose.
 -- With RLS on and no policies, browsers cannot read or write them.
 -- Server routes use the service role key, which bypasses RLS.
+
+-- ---------------------------------------------------------------------------
+-- Session 2 additions (safe to re-run)
+-- ---------------------------------------------------------------------------
+
+-- Revision drafts: a draft belongs to a challenge AND (optionally) the attempt being revised.
+alter table public.drafts
+  add column if not exists parent_attempt_id uuid references public.attempts (id) on delete cascade;
+alter table public.drafts drop constraint if exists drafts_user_id_challenge_id_key;
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'drafts_user_challenge_parent_key') then
+    alter table public.drafts
+      add constraint drafts_user_challenge_parent_key
+      unique nulls not distinct (user_id, challenge_id, parent_attempt_id);
+  end if;
+end $$;
+
+-- The revision survey is asked once per person.
+create unique index if not exists revision_surveys_user_once_idx on public.revision_surveys (user_id);
+
+-- Per-IP daily limit lookups.
+create index if not exists ai_calls_ip_hash_created_idx on public.ai_calls (ip_hash, created_at);

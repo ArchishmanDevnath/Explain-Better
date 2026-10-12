@@ -3,6 +3,7 @@ import { RetryState } from "@/components/retry-state";
 import { getPublishedChallenges } from "@/lib/challenges";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "All challenges" };
 
 export default async function ChallengesPage() {
   const challenges = await getPublishedChallenges();

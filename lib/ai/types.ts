@@ -7,7 +7,8 @@ export type AIErrorCode =
   | "missing_key" // API key not configured
   | "bad_config" // provider or model not configured
   | "timeout"
-  | "rate_limited" // 429 / quota exhausted
+  | "rate_limited" // 429, short-term: worth one retry
+  | "quota_exhausted" // 429 with a daily or zero quota: retrying will not help
   | "safety_block"
   | "empty_response"
   | "truncated" // output hit the token limit

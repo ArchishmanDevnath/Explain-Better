@@ -6,6 +6,13 @@ import { getChallengeBySlug } from "@/lib/challenges";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params }: PageProps<"/challenge/[slug]">) {
+  const challenge = await getChallengeBySlug((await params).slug);
+  return challenge
+    ? { title: challenge.title, description: challenge.prompt, openGraph: { title: challenge.title, description: challenge.prompt } }
+    : { title: "Challenge" };
+}
+
 export default async function ChallengePage({ params }: PageProps<"/challenge/[slug]">) {
   const { slug } = await params;
   const challenge = await getChallengeBySlug(slug);

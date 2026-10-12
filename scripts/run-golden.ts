@@ -7,6 +7,7 @@ import { generateFeedback } from "@/lib/feedback";
 import { METRICS } from "@/lib/generated/rubric";
 import { bandFor, computeOverall } from "@/lib/scoring";
 import {
+  abortIfFatal,
   argValue,
   audienceFor,
   confirmLiveRun,
@@ -78,6 +79,7 @@ async function main() {
       } else {
         row.error = result.error;
         console.log(`FAILED: ${result.error}`);
+        abortIfFatal(result.error);
       }
       rows.push(row);
       if (n < total) await sleep(pauseMs);

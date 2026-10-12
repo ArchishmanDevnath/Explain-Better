@@ -4,7 +4,14 @@ import type { Band } from "@/lib/constants";
 import { METRICS, type MetricName } from "@/lib/generated/rubric";
 import { buildSystemPrompt, buildUserMessage, PROMPT_VERSION, type FeedbackInput } from "./prompt";
 import { quoteAppearsIn } from "./quotes";
-import { FEEDBACK_JSON_SCHEMA, FeedbackOutputSchema, type FeedbackOutput } from "./schema";
+import {
+  FEEDBACK_JSON_SCHEMA,
+  FEEDBACK_REVISION_JSON_SCHEMA,
+  FeedbackOutputSchema,
+  FeedbackRevisionOutputSchema,
+  type FeedbackOutput,
+  type RevisionNote,
+} from "./schema";
 import { bandFor, computeOverall } from "@/lib/scoring";
 
 export interface FeedbackResult {
@@ -17,6 +24,7 @@ export interface FeedbackResult {
   one_priority_fix: string;
   audience_fit_note: string;
   feedback_text: string;
+  revision_note: RevisionNote | null;
 }
 
 export type GenerateFeedbackResult =
@@ -55,12 +63,12 @@ export async function generateFeedback(
       role: "feedback",
       system,
       user,
-      jsonSchema: FEEDBACK_JSON_SCHEMA,
+      jsonSchema: input.previous ? FEEDBACK_REVISION_JSON_SCHEMA : FEEDBACK_JSON_SCHEMA,
     });
     calls.push(...result.calls);
 
     if (result.ok) {
-      const parsed = parseFeedback(result.text, input.answer);
+      const parsed = parseFeedback(result.text, input.answer, Boolean(input.previous));
       if (parsed) {
         return { ok: true, feedback: parsed, model: model ?? "unknown", promptVersion: PROMPT_VERSION, calls };
       }
@@ -79,14 +87,18 @@ export async function generateFeedback(
 }
 
 /** Parse, validate and check quotes. Returns null if anything is off. */
-export function parseFeedback(text: string, answer: string): FeedbackResult | null {
+export function parseFeedback(
+  text: string,
+  answer: string,
+  isRevision = false,
+): FeedbackResult | null {
   let json: unknown;
   try {
     json = JSON.parse(text);
   } catch {
     return null;
   }
-  const parsed = FeedbackOutputSchema.safeParse(json);
+  const parsed = (isRevision ? FeedbackRevisionOutputSchema : FeedbackOutputSchema).safeParse(json);
   if (!parsed.success) return null;
   const out = parsed.data;
 
@@ -111,5 +123,6 @@ export function parseFeedback(text: string, answer: string): FeedbackResult | nu
     one_priority_fix: out.one_priority_fix,
     audience_fit_note: out.audience_fit_note,
     feedback_text: out.feedback_text,
+    revision_note: "revision_note" in out ? (out.revision_note as RevisionNote) : null,
   };
 }

@@ -92,10 +92,7 @@ export function createGeminiProvider(options: GeminiProviderOptions = {}): AIPro
       responseJsonSchema: req.jsonSchema,
       maxOutputTokens: settings.maxOutputTokens,
     };
-    if (settings.temperature !== undefined) config.temperature = settings.temperature;
-    if (settings.thinkingLevel) {
-      config.thinkingConfig = { thinkingLevel: THINKING_LEVELS[settings.thinkingLevel] };
-    }
+    Object.assign(config, thinkingConfigFor(model, settings));
 
     const controller = new AbortController();
     config.abortSignal = controller.signal;
@@ -174,6 +171,34 @@ export function createGeminiProvider(options: GeminiProviderOptions = {}): AIPro
   return { name: "gemini", modelFor, generateStructured };
 }
 
+/** "gemini-3.8-flash" -> 3.8, "gemini-2.5-flash" -> 2.5, aliases like "gemini-flash-latest" -> null */
+function geminiVersion(model: string): number | null {
+  const match = /^(?:models\/)?gemini-(\d+(?:\.\d+)?)/.exec(model);
+  return match ? Number(match[1]) : null;
+}
+
+/**
+ * Gemini 3+ uses thinkingLevel and the default temperature (no thinkingBudget).
+ * Gemini 2.5 uses thinkingBudget. Mixing the two makes the API reject the request.
+ */
+export function thinkingConfigFor(
+  model: string,
+  settings: typeof AI_SETTINGS,
+): Pick<GenerateContentConfig, "thinkingConfig" | "temperature"> {
+  const version = geminiVersion(model);
+  if (version !== null && version >= 3) {
+    return settings.thinkingLevel
+      ? { thinkingConfig: { thinkingLevel: THINKING_LEVELS[settings.thinkingLevel] } }
+      : {};
+  }
+  const out: Pick<GenerateContentConfig, "thinkingConfig" | "temperature"> = {};
+  if (settings.temperature !== undefined) out.temperature = settings.temperature;
+  if (version !== null && version >= 2.5 && settings.thinkingBudget25 !== undefined) {
+    out.thinkingConfig = { thinkingBudget: settings.thinkingBudget25 };
+  }
+  return out;
+}
+
 function classifyError(err: unknown): { code: AIErrorCode; status?: number } {
   const status =
     typeof err === "object" && err !== null && "status" in err && typeof err.status === "number"
@@ -183,7 +208,10 @@ function classifyError(err: unknown): { code: AIErrorCode; status?: number } {
   if (err instanceof Error && (err.name === "AbortError" || err.name === "TimeoutError")) {
     return { code: "timeout", status };
   }
-  if (status === 429 || /RESOURCE_EXHAUSTED/i.test(message)) return { code: "rate_limited", status };
+  if (status === 429 || /RESOURCE_EXHAUSTED/i.test(message)) {
+    const daily = /limit: 0(?![0-9])|PerDay|per day|daily/i.test(message);
+    return { code: daily ? "quota_exhausted" : "rate_limited", status };
+  }
   if (status === 401 || status === 403 || /API key/i.test(message)) {
     return { code: "missing_key", status };
   }

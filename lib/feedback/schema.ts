@@ -95,3 +95,40 @@ export const FEEDBACK_JSON_SCHEMA: Record<string, unknown> = {
     "feedback_text",
   ],
 };
+
+// Revisions: same contract plus a note comparing against the earlier version.
+export const RevisionNoteSchema = z.object({
+  improved: z.array(z.string().trim().min(1)).max(4),
+  not_improved: z.array(z.string().trim().min(1)).max(4),
+});
+export type RevisionNote = z.infer<typeof RevisionNoteSchema>;
+
+export const FeedbackRevisionOutputSchema = FeedbackOutputSchema.extend({
+  revision_note: RevisionNoteSchema,
+});
+
+export const FEEDBACK_REVISION_JSON_SCHEMA: Record<string, unknown> = {
+  ...FEEDBACK_JSON_SCHEMA,
+  properties: {
+    ...(FEEDBACK_JSON_SCHEMA.properties as Record<string, unknown>),
+    revision_note: {
+      type: "object",
+      properties: {
+        improved: { type: "array", items: { type: "string" }, maxItems: 4 },
+        not_improved: { type: "array", items: { type: "string" }, maxItems: 4 },
+      },
+      required: ["improved", "not_improved"],
+      propertyOrdering: ["improved", "not_improved"],
+    },
+  },
+  required: [...(FEEDBACK_JSON_SCHEMA.required as string[]), "revision_note"],
+  propertyOrdering: [...(FEEDBACK_JSON_SCHEMA.propertyOrdering as string[]), "revision_note"],
+};
+
+// Model answer: a single example explanation, shown only after a revision.
+export const ModelAnswerSchema = z.object({ model_answer: z.string().trim().min(20).max(3000) });
+export const MODEL_ANSWER_JSON_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: { model_answer: { type: "string" } },
+  required: ["model_answer"],
+};

@@ -4,7 +4,7 @@
 import { generateFeedback } from "@/lib/feedback";
 import { METRICS } from "@/lib/generated/rubric";
 import { computeOverall } from "@/lib/scoring";
-import { argValue, audienceFor, confirmLiveRun, loadGoldenSet, sleep } from "./golden-lib";
+import { abortIfFatal, argValue, audienceFor, confirmLiveRun, loadGoldenSet, sleep } from "./golden-lib";
 
 async function main() {
   const id = argValue("id");
@@ -33,6 +33,7 @@ async function main() {
     } else {
       failures++;
       console.log(`FAILED: ${r.error}`);
+      abortIfFatal(r.error);
     }
     if (i < runs) await sleep(pauseMs);
   }

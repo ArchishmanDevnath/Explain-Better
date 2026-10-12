@@ -2,7 +2,16 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { createGeminiProvider } from "@/lib/ai/providers/gemini";
-import { buildSystemPrompt, buildUserMessage, generateFeedback } from "@/lib/feedback";
+import {
+  PROMPT_VERSION,
+  buildSystemPrompt,
+  buildUserMessage,
+  generateFeedback,
+  generateModelAnswer,
+} from "@/lib/feedback";
+import { thinkingConfigFor } from "@/lib/ai/providers/gemini";
+import { AI_SETTINGS } from "@/lib/ai/config";
+import { streakDays } from "@/lib/progress";
 import { CALIBRATION_EXAMPLES, METRICS, RUBRIC_MD } from "@/lib/generated/rubric";
 import { bandFor, computeOverall } from "@/lib/scoring";
 import {
@@ -29,7 +38,7 @@ describe("generateFeedback with a fake provider", () => {
     expect(result.feedback.overall).toBe(4);
     expect(result.feedback.band).toBe("Clear");
     expect(result.feedback.justifications.Accuracy).toBe("Reason for Accuracy.");
-    expect(result.promptVersion).toBe("v1");
+    expect(result.promptVersion).toBe(PROMPT_VERSION);
     expect(requests).toHaveLength(1);
   });
 
@@ -291,5 +300,66 @@ describe("scoring", () => {
     expect(bandFor(3.9)).toBe("Mostly clear");
     expect(bandFor(2.5)).toBe("Mostly clear");
     expect(bandFor(2.4)).toBe("Needs work");
+  });
+});
+
+describe("Session 2 additions", () => {
+  it("uses thinkingLevel (and no temperature or budget) for Gemini 3+", () => {
+    const cfg = thinkingConfigFor("gemini-3.8-flash", { ...AI_SETTINGS, temperature: 0.2 });
+    expect(cfg.thinkingConfig).toEqual({ thinkingLevel: "LOW" });
+    expect(cfg).not.toHaveProperty("temperature");
+  });
+
+  it("uses thinkingBudget (and no thinkingLevel) for Gemini 2.5", () => {
+    const cfg = thinkingConfigFor("gemini-2.5-flash", AI_SETTINGS);
+    expect(cfg.thinkingConfig).toEqual({ thinkingBudget: AI_SETTINGS.thinkingBudget25 });
+  });
+
+  it("treats a zero or daily quota 429 as quota_exhausted, without retrying", async () => {
+    const { client, callCount } = fakeGeminiClient([
+      httpError(429, "Quota exceeded for metric: generate_content_free_tier_requests, limit: 0"),
+    ]);
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+    const result = await createGeminiProvider({ env: GEMINI_ENV, client, sleep: noSleep })
+      .generateStructured(STRUCTURED_REQUEST);
+    errorLog.mockRestore();
+    expect(result).toMatchObject({ ok: false, error: "quota_exhausted" });
+    expect(callCount()).toBe(1);
+  });
+
+  it("requires revision_note for a revision and returns it", async () => {
+    const previous = { answer: "An older, shorter version of the answer about pizza and tickets." };
+    const missing = fakeProvider([okText(validOutput()), okText(validOutput())]);
+    expect((await generateFeedback({ ...INPUT, previous }, { provider: missing.provider })).ok).toBe(false);
+
+    const note = { improved: ["Explains why prices rise"], not_improved: [] };
+    const good = fakeProvider([okText(validOutput({ revision_note: note }))]);
+    const result = await generateFeedback({ ...INPUT, previous }, { provider: good.provider });
+    expect(result.ok && result.feedback.revision_note).toEqual(note);
+    expect(good.requests[0].user).toContain("<previous_answer>");
+  });
+
+  it("returns no revision_note for a first attempt", async () => {
+    const { provider } = fakeProvider([okText(validOutput({ revision_note: { improved: ["x"], not_improved: [] } }))]);
+    const result = await generateFeedback(INPUT, { provider });
+    expect(result.ok && result.feedback.revision_note).toBeNull();
+  });
+
+  it("validates the model answer", async () => {
+    const good = fakeProvider([okText({ model_answer: "A clear example explanation about pizza and tickets." })]);
+    expect((await generateModelAnswer(INPUT, { provider: good.provider })).ok).toBe(true);
+    const bad = fakeProvider([okText({ answer: "wrong key" })]);
+    expect(await generateModelAnswer(INPUT, { provider: bad.provider })).toMatchObject({
+      ok: false,
+      error: "invalid_output",
+    });
+  });
+
+  it("counts a streak in India time, allowing today to be empty", () => {
+    const now = new Date("2026-10-08T12:00:00+05:30");
+    const days = ["2026-10-07T10:00:00+05:30", "2026-10-06T23:30:00+05:30", "2026-10-05T01:00:00+05:30"];
+    expect(streakDays(days, now)).toBe(3);
+    expect(streakDays(["2026-10-08T00:10:00+05:30", ...days], now)).toBe(4);
+    expect(streakDays(["2026-10-01T10:00:00+05:30"], now)).toBe(0);
   });
 });

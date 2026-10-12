@@ -56,3 +56,19 @@ export async function confirmLiveRun(calls: number, pauseMs: number): Promise<bo
   rl.close();
   return answer.trim().toLowerCase() === "yes";
 }
+
+const FATAL_MESSAGES: Record<string, string> = {
+  bad_config:
+    "The model is not available to this API key (or AI_PROVIDER / AI_FEEDBACK_MODEL is wrong). Run `npm run smoke` and check the model in .env.local.",
+  missing_key: "GEMINI_API_KEY is missing or was rejected. Check it in .env.local.",
+  quota_exhausted:
+    "The daily (or zero) free-tier quota for this model is used up. Try again tomorrow or pick another model in .env.local.",
+};
+
+/** Stop the whole run on errors that would repeat for every item. */
+export function abortIfFatal(error: string) {
+  const message = FATAL_MESSAGES[error];
+  if (!message) return;
+  console.error(`\nStopped early (${error}): ${message}`);
+  process.exit(1);
+}
