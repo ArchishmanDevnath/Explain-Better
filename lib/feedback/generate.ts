@@ -1,4 +1,5 @@
 import { getAIProvider } from "@/lib/ai";
+import { AI_SETTINGS } from "@/lib/ai/config";
 import type { AICallLog, AIErrorCode, AIProvider } from "@/lib/ai/types";
 import type { Band } from "@/lib/constants";
 import { METRICS, type MetricName } from "@/lib/generated/rubric";
@@ -64,6 +65,8 @@ export async function generateFeedback(
       system,
       user,
       jsonSchema: input.previous ? FEEDBACK_REVISION_JSON_SCHEMA : FEEDBACK_JSON_SCHEMA,
+      // One shared deadline for the first try and the retry (route limit is 60s).
+      deadline: started + AI_SETTINGS.totalBudgetMs,
     });
     calls.push(...result.calls);
 

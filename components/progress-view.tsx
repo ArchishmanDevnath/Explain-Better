@@ -12,6 +12,7 @@ import { track } from "@/lib/analytics";
 import { APP_TIMEZONE, type Band } from "@/lib/constants";
 import { METRICS, type MetricName } from "@/lib/generated/rubric";
 import { averagePerMetric, streakDays } from "@/lib/progress";
+import { guestSessionMessage } from "@/lib/session-messages";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -52,7 +53,12 @@ export function ProgressView() {
       .select("id, created_at, parent_attempt_id, challenges(title), feedback(band, overall, scores)")
       .order("created_at", { ascending: false })
       .limit(200);
-    if (dbError) return setError(true);
+    if (dbError) {
+      if (process.env.NODE_ENV === "development") {
+        console.error("[progress] query failed:", dbError.code, dbError.message);
+      }
+      return setError(true);
+    }
     setItems(
       (data as unknown as Row[]).map((r) => ({
         id: r.id,
@@ -76,8 +82,14 @@ export function ProgressView() {
     if (params.get("welcome") === "1") track("signup_completed");
   }, []);
 
-  if (auth.status === "error" || error) {
-    return <RetryState message="We couldn't load your progress. Please try again." onRetry={auth.status === "error" ? auth.retry : load} />;
+  if (auth.status === "error") {
+    return <RetryState message={`${guestSessionMessage(auth.errorCode)} Please try again.`} onRetry={auth.retry} />;
+  }
+  if (error) {
+    return <RetryState message="We couldn't load your answers. Please try again." onRetry={load} />;
+  }
+  if (auth.status === "loading") {
+    return <p className="text-sm text-muted-foreground" role="status">Starting your guest session…</p>;
   }
   if (items === null) {
     return (

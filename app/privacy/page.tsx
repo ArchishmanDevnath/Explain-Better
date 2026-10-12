@@ -27,6 +27,14 @@ export default function PrivacyPage() {
         personal or confidential information in your answers.
       </p>
 
+      <h2 className="pt-2 font-semibold">Voice answers</h2>
+      <p>
+        If you use &ldquo;Speak your answer&rdquo;, your browser turns your speech into text. In
+        Chrome and Edge, the browser sends your microphone audio to its own speech service (Google&apos;s
+        or Microsoft&apos;s) to do this. We never receive or store any audio, only the text that ends
+        up in your answer box, plus how long you spoke.
+      </p>
+
       <h2 className="pt-2 font-semibold">Analytics (PostHog)</h2>
       <p>
         We use PostHog to count things like &ldquo;an answer was submitted&rdquo; or &ldquo;feedback

@@ -1,6 +1,8 @@
 // LIVE evaluation: runs every golden-set answer through generateFeedback and
 // compares the AI's scores with the founder's hand scores.
-// Usage: npm run golden [-- --yes] [-- --pause 8000] [-- --id 3]
+// Usage: npm run golden [-- --yes] [-- --pause 8000] [-- --id 3] [-- --fresh]
+// Progress is saved after every item to scripts/output/golden_partial.json; a
+// re-run skips finished items (--fresh starts over).
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { generateFeedback } from "@/lib/feedback";
@@ -9,6 +11,7 @@ import { bandFor, computeOverall } from "@/lib/scoring";
 import {
   abortIfFatal,
   argValue,
+  hasFlag,
   audienceFor,
   confirmLiveRun,
   loadGoldenSet,
@@ -16,6 +19,17 @@ import {
   type GoldenAnswer,
   type GoldenItem,
 } from "./golden-lib";
+import {
+  ITEM_RETRY_DELAYS_MS,
+  MAX_CONSECUTIVE_FAILED_ITEMS,
+  failureStreak,
+  goldenKey,
+  loadPartial,
+  pendingItems,
+  savePartial,
+  type Partial,
+  type SavedResult,
+} from "./golden-progress";
 
 type Row = {
   item: GoldenItem;
@@ -41,53 +55,88 @@ async function main() {
   const items = loadGoldenSet().filter((i) => !onlyId || String(i.id) === onlyId);
   const total = items.reduce((n, i) => n + i.answers.length, 0);
   if (total === 0) throw new Error("No golden answers matched.");
-  if (!(await confirmLiveRun(total, pauseMs))) {
+
+  const outDir = join(process.cwd(), "scripts/output");
+  const partialPath = join(outDir, "golden_partial.json");
+  const partial: Partial = hasFlag("fresh") ? {} : loadPartial(partialPath);
+  const todo = pendingItems(items, partial);
+  if (Object.keys(partial).length) {
+    console.log(`Resuming: ${total - todo.length} of ${total} already done (use --fresh to start over).`);
+  }
+
+  if (todo.length > 0 && !(await confirmLiveRun(todo.length, pauseMs))) {
     console.log("Cancelled. No calls were made.");
     return;
   }
 
-  const rows: Row[] = [];
-  let n = 0;
-  for (const item of items) {
+  const failedThisRun: Row[] = [];
+  const streak = failureStreak();
+  for (const [index, { item, answer }] of todo.entries()) {
+    const key = goldenKey(item.id, answer.label);
     const audience = audienceFor(item.prompt);
-    for (const answer of item.answers) {
-      n++;
-      process.stdout.write(`[${n}/${total}] item ${item.id}${answer.label} (${answer.type})… `);
+    let saved: SavedResult | null = null;
+    let lastError = "";
+    let responses = 0;
+    let invalidResponses = 0;
+
+    for (let attempt = 0; attempt <= ITEM_RETRY_DELAYS_MS.length; attempt++) {
+      process.stdout.write(`[${index + 1}/${todo.length}] item ${key} (${answer.type})${attempt ? ` retry ${attempt}` : ""}… `);
       const started = Date.now();
-      const result = await generateFeedback({
-        challengePrompt: item.prompt,
-        audience,
-        answer: answer.text,
-      });
+      const result = await generateFeedback({ challengePrompt: item.prompt, audience, answer: answer.text });
       // A "response" is a call where the model actually replied.
-      const responses = result.calls.filter(
+      responses += result.calls.filter(
         (c) => c.success || (c.error && (INVALID.has(c.error) || c.error === "safety_block")),
       ).length;
-      const invalidResponses = result.calls.filter((c) => c.error && INVALID.has(c.error)).length;
-      const row: Row = {
-        item,
-        answer,
-        ok: result.ok,
-        responses,
-        invalidResponses,
-        latencyMs: Date.now() - started,
-      };
+      invalidResponses += result.calls.filter((c) => c.error && INVALID.has(c.error)).length;
       if (result.ok) {
-        row.ai = result.feedback.scores;
-        row.aiFeedback = result.feedback.feedback_text;
-        console.log(`ok (${(row.latencyMs / 1000).toFixed(1)}s)`);
-      } else {
-        row.error = result.error;
-        console.log(`FAILED: ${result.error}`);
-        abortIfFatal(result.error);
+        saved = {
+          ai: result.feedback.scores,
+          aiFeedback: result.feedback.feedback_text,
+          responses,
+          invalidResponses,
+          latencyMs: Date.now() - started,
+          model: result.model,
+          savedAt: new Date().toISOString(),
+        };
+        console.log(`ok (${((Date.now() - started) / 1000).toFixed(1)}s)`);
+        break;
       }
-      rows.push(row);
-      if (n < total) await sleep(pauseMs);
+      lastError = result.error;
+      console.log(`FAILED: ${result.error}`);
+      abortIfFatal(result.error);
+      // Only Google's "busy" errors are worth waiting for.
+      if (result.error !== "provider_error" || attempt === ITEM_RETRY_DELAYS_MS.length) break;
+      const wait = ITEM_RETRY_DELAYS_MS[attempt];
+      console.log(`  Google's AI seems busy. Waiting ${wait / 1000}s before retrying this item…`);
+      await sleep(wait);
     }
+
+    if (saved) {
+      partial[key] = saved;
+      savePartial(partialPath, partial); // progress survives a crash or Ctrl+C
+    } else {
+      failedThisRun.push({ item, answer, ok: false, error: lastError, responses, invalidResponses, latencyMs: 0 });
+    }
+
+    if (streak.record(Boolean(saved)) >= MAX_CONSECUTIVE_FAILED_ITEMS) {
+      console.error(
+        `\nStopped: ${MAX_CONSECUTIVE_FAILED_ITEMS} items in a row failed. Google's AI is probably overloaded. ` +
+          "Wait a while and run `npm run golden` again; finished items will be skipped.",
+      );
+      break;
+    }
+    if (index < todo.length - 1) await sleep(pauseMs);
   }
 
-  const report = buildReport(rows);
-  const outDir = join(process.cwd(), "scripts/output");
+  // Build the report only from completed items.
+  const rows: Row[] = items.flatMap((item) =>
+    item.answers.flatMap((answer): Row[] => {
+      const s = partial[goldenKey(item.id, answer.label)];
+      if (!s) return failedThisRun.filter((r) => r.item === item && r.answer === answer);
+      return [{ item, answer, ok: true, ai: s.ai, aiFeedback: s.aiFeedback, responses: s.responses, invalidResponses: s.invalidResponses, latencyMs: s.latencyMs }];
+    }),
+  );
+  const report = buildReport(rows, total);
   mkdirSync(outDir, { recursive: true });
   const outPath = join(outDir, "golden_results.md");
   writeFileSync(outPath, report);
@@ -96,7 +145,7 @@ async function main() {
   console.log(`Full report saved to ${outPath}`);
 }
 
-function buildReport(rows: Row[]): string {
+function buildReport(rows: Row[], total: number): string {
   const done = rows.filter((r) => r.ok && r.ai);
   const pairs = done.flatMap((r) =>
     METRICS.map((m) => ({ metric: m, human: r.answer.scores[m], ai: r.ai![m] })),
@@ -115,7 +164,13 @@ function buildReport(rows: Row[]): string {
   lines.push(`# Golden set results`, "");
   lines.push(`- Date: ${new Date().toISOString()}`);
   lines.push(`- Model: ${process.env.AI_FEEDBACK_MODEL ?? "unknown"}`);
-  lines.push(`- Answers: ${rows.length} (scored: ${done.length}, failed: ${failed})`, "");
+  lines.push(
+    `- Answers: ${total} (scored: ${done.length}, incomplete: ${total - done.length}, failed in this run: ${failed})`,
+  );
+  if (total > done.length) {
+    lines.push(`- NOTE: ${total - done.length} answer(s) are incomplete; the numbers below cover completed answers only.`);
+  }
+  lines.push("");
 
   lines.push(`## Overall`, "");
   lines.push(`| Measure | Value |`, `|---|---|`);

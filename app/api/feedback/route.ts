@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     // 3. Load the attempt through RLS, then double-check ownership.
     const { data: attempt } = await supabase
       .from("attempts")
-      .select("id, user_id, body, parent_attempt_id, challenges(prompt, audience)")
+      .select("id, user_id, body, parent_attempt_id, input_mode, challenges(prompt, audience)")
       .eq("id", attemptId)
       .maybeSingle();
     if (!attempt || attempt.user_id !== user.id) return fail("not_found", 404);
@@ -70,6 +70,7 @@ export async function POST(request: Request) {
       audience: challenge.audience,
       answer: attempt.body,
       previous,
+      spoken: attempt.input_mode === "voice",
     });
     await logAiCalls(admin, result.calls, user.id, ipHash);
 

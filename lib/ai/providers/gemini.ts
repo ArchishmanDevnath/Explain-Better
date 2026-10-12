@@ -60,6 +60,7 @@ const SAFETY_FINISH_REASONS = new Set([
 
 class TimeoutError extends Error {}
 
+
 export function createGeminiProvider(options: GeminiProviderOptions = {}): AIProvider {
   const env = options.env ?? process.env;
   const settings = { ...AI_SETTINGS, ...options.settings };
@@ -84,7 +85,8 @@ export function createGeminiProvider(options: GeminiProviderOptions = {}): AIPro
   async function callOnce(
     model: string,
     req: StructuredRequest,
-  ): Promise<{ log: AICallLog; text?: string; status?: number }> {
+    timeoutMs: number,
+  ): Promise<{ log: AICallLog; text?: string; status?: number; transient?: boolean }> {
     const started = Date.now();
     const config: GenerateContentConfig = {
       systemInstruction: req.system,
@@ -101,7 +103,7 @@ export function createGeminiProvider(options: GeminiProviderOptions = {}): AIPro
       timer = setTimeout(() => {
         controller.abort();
         reject(new TimeoutError());
-      }, settings.requestTimeoutMs);
+      }, timeoutMs);
     });
 
     const log = (error: AIErrorCode | null, response?: GeminiResponseLike): AICallLog => {
@@ -135,10 +137,10 @@ export function createGeminiProvider(options: GeminiProviderOptions = {}): AIPro
       return { log: log(null, response), text };
     } catch (err) {
       if (err instanceof TimeoutError) return { log: log("timeout") };
-      const { code, status } = classifyError(err);
+      const { code, status, transient } = classifyError(err);
       // Server log only: status and code, never the prompt or the key.
       console.error(`[ai:gemini] ${req.kind} failed: ${code}${status ? ` (HTTP ${status})` : ""}`);
-      return { log: log(code), status };
+      return { log: log(code), status, transient };
     } finally {
       clearTimeout(timer);
     }
@@ -156,16 +158,34 @@ export function createGeminiProvider(options: GeminiProviderOptions = {}): AIPro
       return { ok: false, error: "missing_key", calls: [] };
     }
 
+    // Everything (attempts plus waits) must finish before the deadline, so the
+    // 60-second route limit is never hit.
+    const deadline = Math.min(req.deadline ?? Infinity, Date.now() + settings.totalBudgetMs);
     const calls: AICallLog[] = [];
-    let result = await callOnce(model, req);
-    calls.push(result.log);
-    if (result.log.error === "rate_limited") {
-      await sleep(settings.rateLimitBackoffMs);
-      result = await callOnce(model, req);
+    let rateLimitRetries = 0;
+    let serverRetries = 0;
+    for (;;) {
+      const timeoutMs = Math.min(settings.requestTimeoutMs, deadline - Date.now());
+      const result = await callOnce(model, req, timeoutMs);
       calls.push(result.log);
+      if (result.text !== undefined) return { ok: true, text: result.text, calls };
+
+      let delay: number | null = null;
+      if (result.log.error === "rate_limited" && rateLimitRetries < 1) {
+        rateLimitRetries++;
+        delay = settings.rateLimitBackoffMs;
+      } else if (result.transient && serverRetries < settings.serverRetryMax) {
+        // Exponential backoff with jitter: about 1s, 2s, 4s.
+        delay = settings.serverBackoffMs * 2 ** serverRetries + Math.random() * settings.serverBackoffMs * 0.5;
+        serverRetries++;
+      }
+      // quota_exhausted, timeouts and other errors are not retried here.
+      const timeLeft = deadline - Date.now() - (delay ?? 0);
+      if (delay === null || timeLeft < settings.minAttemptMs) {
+        return { ok: false, error: result.log.error ?? "provider_error", calls };
+      }
+      await sleep(delay);
     }
-    if (result.text !== undefined) return { ok: true, text: result.text, calls };
-    return { ok: false, error: result.log.error ?? "provider_error", calls };
   }
 
   return { name: "gemini", modelFor, generateStructured };
@@ -199,7 +219,7 @@ export function thinkingConfigFor(
   return out;
 }
 
-function classifyError(err: unknown): { code: AIErrorCode; status?: number } {
+function classifyError(err: unknown): { code: AIErrorCode; status?: number; transient?: boolean } {
   const status =
     typeof err === "object" && err !== null && "status" in err && typeof err.status === "number"
       ? err.status
@@ -219,5 +239,9 @@ function classifyError(err: unknown): { code: AIErrorCode; status?: number } {
   if (status === 408 || status === 504 || /DEADLINE_EXCEEDED/i.test(message)) {
     return { code: "timeout", status };
   }
-  return { code: "provider_error", status };
+  // 500/502/503 and "overloaded"/"UNAVAILABLE" are usually brief: worth retrying.
+  const transient =
+    (status !== undefined && [500, 502, 503].includes(status)) ||
+    /UNAVAILABLE|overloaded|INTERNAL/i.test(message);
+  return { code: "provider_error", status, transient };
 }

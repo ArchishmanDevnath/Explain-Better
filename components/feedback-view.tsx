@@ -13,22 +13,29 @@ import { track, trackAiError } from "@/lib/analytics";
 import { METRIC_MEANINGS, METRICS } from "@/lib/generated/rubric";
 import { createClient } from "@/lib/supabase/client";
 import { FEEDBACK_COLUMNS, type FeedbackRow } from "@/lib/types";
+import { paceMessage, wordsPerMinute } from "@/lib/speech";
 import { cn } from "@/lib/utils";
 
 type AttemptInfo = {
   id: string;
   body: string;
   parent_attempt_id: string | null;
+  input_mode: "text" | "voice" | null;
+  speech_seconds: number | null;
+  word_count: number;
   challenges: { title: string; slug: string; audience: string } | null;
 };
 
 type ViewState =
   | { kind: "loading" }
-  | { kind: "waiting" }
+  | { kind: "waiting"; busy?: boolean }
   | { kind: "ready"; feedback: FeedbackRow }
   | { kind: "error"; message: string; canRetry: boolean }
   | { kind: "not_found" };
 
+
+const BUSY_ERRORS = new Set(["provider_error", "rate_limited", "timeout"]);
+const AUTO_RETRY_DELAY_MS = 5_000;
 
 const NO_RETRY_ERRORS = new Set([
   "daily_limit",
@@ -45,26 +52,35 @@ export function FeedbackView({ attemptId }: { attemptId: string }) {
   const [state, setState] = useState<ViewState>({ kind: "loading" });
   const inFlight = useRef(false);
 
-  const requestFeedback = useCallback(async () => {
+  const requestFeedback = useCallback(async (autoRetry = true) => {
     if (inFlight.current) return; // guards against double clicks and double effects
     inFlight.current = true;
     setState({ kind: "waiting" });
     try {
-      const res = await fetch("/api/feedback", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ attemptId }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (res.ok && json.feedback) {
-        setState({ kind: "ready", feedback: json.feedback as FeedbackRow });
-      } else {
+      for (let round = 1; round <= 2; round++) {
+        const res = await fetch("/api/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ attemptId }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && json.feedback) {
+          setState({ kind: "ready", feedback: json.feedback as FeedbackRow });
+          return;
+        }
+        // Google's AI is briefly busy: wait 5 seconds and try once more by ourselves.
+        if (round === 1 && autoRetry && BUSY_ERRORS.has(json.error)) {
+          setState({ kind: "waiting", busy: true });
+          await new Promise((r) => setTimeout(r, AUTO_RETRY_DELAY_MS));
+          continue;
+        }
         trackAiError(json.error, "feedback");
         setState({
           kind: "error",
           message: json.message ?? "Couldn't get feedback. Your answer is saved.",
           canRetry: !NO_RETRY_ERRORS.has(json.error),
         });
+        return;
       }
     } catch {
       setState({
@@ -83,7 +99,7 @@ export function FeedbackView({ attemptId }: { attemptId: string }) {
     const [attemptRes, feedbackRes] = await Promise.all([
       supabase
         .from("attempts")
-        .select("id, body, parent_attempt_id, challenges(title, slug, audience)")
+        .select("id, body, parent_attempt_id, input_mode, speech_seconds, word_count, challenges(title, slug, audience)")
         .eq("id", attemptId)
         .maybeSingle(),
       supabase.from("feedback").select(FEEDBACK_COLUMNS).eq("attempt_id", attemptId).maybeSingle(),
@@ -136,7 +152,7 @@ export function FeedbackView({ attemptId }: { attemptId: string }) {
         {state.canRetry ? (
           <RetryState
             message={state.message}
-            onRetry={() => (attempt ? requestFeedback() : load())}
+            onRetry={() => (attempt ? requestFeedback(false) : load())}
           />
         ) : (
           <p className="rounded-xl border bg-card p-6 text-center text-sm text-muted-foreground">
@@ -151,7 +167,7 @@ export function FeedbackView({ attemptId }: { attemptId: string }) {
     return (
       <div className="space-y-4">
         <Header attempt={attempt} />
-        <WaitingSkeleton waiting={state.kind === "waiting"} />
+        <WaitingSkeleton waiting={state.kind === "waiting"} busy={state.kind === "waiting" && state.busy} />
       </div>
     );
   }
@@ -170,14 +186,16 @@ function Header({ attempt }: { attempt: AttemptInfo | null }) {
   );
 }
 
-function WaitingSkeleton({ waiting }: { waiting: boolean }) {
+function WaitingSkeleton({ waiting, busy }: { waiting: boolean; busy?: boolean }) {
   return (
     <div className="space-y-4" aria-busy="true" aria-live="polite">
       <div className="rounded-2xl border bg-card p-5">
         <p className="text-sm text-muted-foreground">
-          {waiting
-            ? "Reading your explanation carefully… this usually takes 5 to 15 seconds."
-            : "Loading…"}
+          {busy
+            ? "Google's AI is busy, trying again…"
+            : waiting
+              ? "Reading your explanation carefully… this usually takes 5 to 15 seconds."
+              : "Loading…"}
         </p>
         <Skeleton className="mt-4 h-8 w-40" />
         <Skeleton className="mt-3 h-4 w-full" />
@@ -298,6 +316,10 @@ function FeedbackReport({
         <p className="mt-2 text-xs text-muted-foreground">Tap a score to see what it measures.</p>
       </section>
 
+      {attempt?.input_mode === "voice" && (
+        <SpeakingPace words={attempt.word_count} seconds={attempt.speech_seconds} />
+      )}
+
       <FeedbackThumbs attemptId={attemptId} initial={feedback.helpful ?? null} />
 
       {attempt && <YourAnswer body={attempt.body} />}
@@ -342,6 +364,25 @@ function ScoreDots({ score }: { score: number }) {
         />
       ))}
     </span>
+  );
+}
+
+function SpeakingPace({ words, seconds }: { words: number; seconds: number | null }) {
+  const wpm = wordsPerMinute(words, seconds);
+  const total = seconds ?? 0;
+  const duration = `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+  return (
+    <section className="rounded-2xl border bg-card p-5">
+      <h2 className="text-sm font-semibold">Speaking pace</h2>
+      <p className="mt-2 text-sm">
+        {duration} speaking{wpm !== null ? ` · about ${wpm} words a minute` : ""}
+      </p>
+      <p className="mt-2 text-sm leading-relaxed">{paceMessage(wpm)}</p>
+      <p className="mt-2 text-xs text-muted-foreground">
+        A guide, not a score. Counting filler words and pauses needs audio analysis, which we
+        don&apos;t do yet (browser speech-to-text often leaves out “um” and “uh” anyway).
+      </p>
+    </section>
   );
 }
 

@@ -29,6 +29,14 @@ export default function TermsPage() {
         personal or confidential information.
       </p>
 
+      <h2 className="pt-2 font-semibold">Voice answers</h2>
+      <p>
+        Voice input uses your browser&apos;s speech recognition. In Chrome and Edge, your browser
+        sends microphone audio to Google&apos;s or Microsoft&apos;s speech service to turn it into
+        text, under their terms. We never receive or store audio, only the resulting text.
+        Transcripts can contain mistakes, so please check your text before submitting.
+      </p>
+
       <h2 className="pt-2 font-semibold">Fair use</h2>
       <p>
         Please don&apos;t misuse the service, try to break it, or submit harmful content. There are

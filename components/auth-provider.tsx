@@ -9,7 +9,11 @@ type AuthState = {
   userId: string | null;
   isAnonymous: boolean;
   email: string | null;
+  /** Why the guest session failed (e.g. "anonymous_provider_disabled", "session_timeout"). */
+  errorCode?: string;
 };
+
+const SESSION_TIMEOUT_MS = 15_000;
 
 const EMPTY: AuthState = { status: "loading", userId: null, isAnonymous: true, email: null };
 
@@ -36,18 +40,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     const supabase = createClient();
+    async function startSession(): Promise<User | null> {
+      const { data } = await supabase.auth.getUser();
+      if (data.user) return data.user;
+      const { data: signIn, error } = await supabase.auth.signInAnonymously();
+      if (error) throw error;
+      return signIn.user;
+    }
     async function ensureSession() {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject({ code: "session_timeout" }), SESSION_TIMEOUT_MS);
+      });
       try {
-        const { data } = await supabase.auth.getUser();
-        let user = data.user;
-        if (!user) {
-          const { data: signIn, error } = await supabase.auth.signInAnonymously();
-          if (error) throw error;
-          user = signIn.user;
-        }
+        const user = await Promise.race([startSession(), timeout]);
         if (!cancelled) setState(fromUser(user));
-      } catch {
-        if (!cancelled) setState({ ...EMPTY, status: "error" });
+      } catch (err) {
+        const e = (err ?? {}) as { code?: string; status?: number };
+        if (process.env.NODE_ENV === "development") {
+          console.error("[auth] guest session failed:", e.code ?? "unknown", e.status ?? "");
+        }
+        if (!cancelled) setState({ ...EMPTY, status: "error", errorCode: e.code ?? "unknown" });
+      } finally {
+        clearTimeout(timer);
       }
     }
     ensureSession();

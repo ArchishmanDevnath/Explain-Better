@@ -54,6 +54,15 @@ export default async function HomePage() {
         >
           Browse all challenges
         </Link>
+        <span aria-hidden="true" className="mx-2 text-muted-foreground">
+          ·
+        </span>
+        <Link
+          href="/why"
+          className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
+        >
+          Why bother?
+        </Link>
       </p>
     </div>
   );

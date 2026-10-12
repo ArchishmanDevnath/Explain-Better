@@ -26,6 +26,7 @@ Stack: Next.js (App Router, TypeScript), Tailwind + shadcn/ui, Supabase (Postgre
 
 | Command | What it does | Live AI calls? |
 |---|---|---|
+| `npm run doctor` | Checks env var names, Supabase, guest sign-in, seeding and the exact database calls the app makes (with a throwaway user it then deletes). Prints PASS/FAIL with a fix hint | no |
 | `npm run dev` | Starts the app locally | when you submit |
 | `npm run seed` | Loads `docs/challenges.json` into the database | no |
 | `npm test` | Unit tests with a fake AI | **no** |
@@ -35,6 +36,26 @@ Stack: Next.js (App Router, TypeScript), Tailwind + shadcn/ui, Supabase (Postgre
 | `npm run golden:consistency -- --id 3 --label B` | Scores one answer 5 times and shows how much the scores move | **yes (5 to 10 calls)** |
 
 The golden scripts ask for confirmation (skip it with `-- --yes`). They stop immediately if the model is unavailable, the key is wrong, or the daily quota is used up.
+
+**Golden runs resume.** After every answer, progress is saved to `scripts/output/golden_partial.json`. If the run stops (Google busy, Ctrl+C), run `npm run golden` again and finished answers are skipped. Use `npm run golden -- --fresh` to start over. If Google returns a temporary error, the same answer is retried up to 3 times (waiting 20s, 40s, then 60s). After 3 answers in a row fail, the run stops with a message. The report covers completed answers only and says how many are incomplete. Golden scores are never edited.
+
+**Something not working?** Run `npm run doctor` first. "Submit does nothing" and "We couldn't start your guest session" almost always mean anonymous sign-ins are off, or the schema needs re-running.
+
+## Supabase checklist
+
+- [ ] SQL Editor: run all of `supabase/schema.sql` (again after every update; it is safe to re-run)
+- [ ] Authentication → Sign In / Providers → **Allow anonymous sign-ins**: ON
+- [ ] Authentication → Sign In / Providers → Email: ON
+- [ ] Authentication → URL Configuration → Site URL and Redirect URLs (`http://localhost:3000/**`, `https://your-app.vercel.app/**`)
+- [ ] Run `npm run seed`, then `npm run doctor` (all PASS)
+
+## Voice answers
+
+"Speak your answer" uses the browser's built-in speech recognition (Web Speech API). It works in Chrome, Edge and Android browsers; elsewhere the button is hidden. In Chrome and Edge, the browser sends microphone audio to Google's or Microsoft's speech service to produce text. **We never receive or store audio**, only the text and how long the person spoke. Listening stops at 400 words or 5 minutes. The feedback prompt is told the answer was dictated, so it ignores punctuation slips. Voice answers get a "Speaking pace" card (words per minute, as a guide). Filler words and pauses are not analysed; that needs audio analysis.
+
+## Reliability
+
+Gemini sometimes returns "503 overloaded". The server retries brief server errors up to 3 times with growing waits, always within a 50-second budget, so the 60-second route limit is never hit. The feedback page then tries once more by itself after 5 seconds ("Google's AI is busy, trying again…"), and only then shows a Retry button. The answer is saved before any AI call.
 
 ## 4. Environment variables
 
@@ -67,7 +88,7 @@ Days are counted in India time (Asia/Kolkata).
 
 ## 6. Free-tier warning
 
-The Gemini free tier has small per-minute and per-day quotas. **It is not production capacity.** On the free tier, Google may use inputs and outputs to improve its products, and people may review them; the Privacy page says so. The daily limits above protect the quota. For real launch traffic, move to a paid Gemini tier and raise the limits.
+The Gemini free tier has small per-minute and per-day quotas, and free-tier models are often overloaded at busy times. **It is not production capacity.** On the free tier, Google may use inputs and outputs to improve its products, and people may review them; the Privacy page says so. The daily limits above protect the quota. For real launch traffic, move to a paid Gemini tier and raise the limits.
 
 ## 7. Known limitations
 

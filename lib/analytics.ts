@@ -16,7 +16,8 @@ export type AnalyticsEvent =
   | "signup_completed"
   | "daily_limit_hit"
   | "global_cap_hit"
-  | "ai_error";
+  | "ai_error"
+  | "voice_used";
 
 type Props = Record<string, string | number | boolean | null | undefined>;
 

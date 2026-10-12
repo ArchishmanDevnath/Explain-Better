@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { VoiceInput } from "@/components/voice-input";
+import { track } from "@/lib/analytics";
 import {
   AI_PRIVACY_NOTE,
   BODY_MAX_CHARS,
@@ -14,12 +16,15 @@ import {
   WORDS_HARD_CAP,
   WORDS_MIN,
 } from "@/lib/constants";
-import { track } from "@/lib/analytics";
 import { countWords } from "@/lib/scoring";
+import { guestSessionMessage } from "@/lib/session-messages";
+import { appendDictation } from "@/lib/speech";
 import { createClient } from "@/lib/supabase/client";
 import type { Challenge } from "@/lib/types";
 
 type SaveState = "idle" | "saving" | "saved" | "local";
+
+const isDev = process.env.NODE_ENV === "development";
 
 function draftKey(challengeId: string, parentAttemptId?: string) {
   return parentAttemptId ? `eb:draft:${challengeId}:${parentAttemptId}` : `eb:draft:${challengeId}`;
@@ -66,25 +71,26 @@ export function Writer({
   const key = draftKey(challenge.id, parentAttemptId);
   const isRevision = Boolean(parentAttemptId);
 
-  useEffect(() => {
-    track(isRevision ? "revision_started" : "challenge_started", { challenge: challenge.slug });
-  }, [isRevision, challenge.slug]);
-
   const [body, setBody] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [speechSeconds, setSpeechSeconds] = useState(0);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const bodyRef = useRef("");
 
-  // Load the draft: this device first, then the database.
+  useEffect(() => {
+    track(isRevision ? "revision_started" : "challenge_started", { challenge: challenge.slug });
+  }, [isRevision, challenge.slug]);
+
+  // Load the draft: this device first, then the database, then the starting text.
   useEffect(() => {
     if (loaded || auth.status === "loading") return;
     let cancelled = false;
     async function load() {
-      const local = readLocal(key);
-      let text = local;
-      if (!local && auth.status === "ready") {
+      let text = readLocal(key);
+      if (!text && auth.status === "ready") {
         const { data } = await createClient()
           .from("drafts")
           .select("body")
@@ -95,6 +101,7 @@ export function Writer({
       }
       if (cancelled) return;
       const start = text || initialBody || "";
+      bodyRef.current = start;
       if (start) setBody(start);
       setLoaded(true);
     }
@@ -125,11 +132,13 @@ export function Writer({
           },
           { onConflict: "user_id,challenge_id,parent_attempt_id" },
         );
+      if (error && isDev) console.error("[writer] draft save failed:", error.code);
       setSaveState(error ? "local" : "saved");
     }, DRAFT_SAVE_DEBOUNCE_MS);
   }
 
-  function onChange(text: string) {
+  function update(text: string) {
+    bodyRef.current = text;
     setBody(text);
     setMessage(null);
     writeLocal(key, text);
@@ -140,9 +149,7 @@ export function Writer({
 
   async function onSubmit() {
     if (words < WORDS_MIN) {
-      setMessage(
-        `Add a little more first. A clear explanation usually needs at least ${WORDS_MIN} words.`,
-      );
+      setMessage(`Add a little more first. A clear explanation usually needs at least ${WORDS_MIN} words.`);
       return;
     }
     if (words > WORDS_HARD_CAP) {
@@ -154,6 +161,7 @@ export function Writer({
     setSubmitting(true);
     setMessage(null);
     clearTimeout(saveTimer.current);
+    const voice = speechSeconds > 0;
     // Save the attempt BEFORE asking for feedback, so it is never lost.
     const supabase = createClient();
     const { data, error } = await supabase
@@ -163,10 +171,13 @@ export function Writer({
         parent_attempt_id: parentAttemptId ?? null,
         body,
         word_count: words,
+        input_mode: voice ? "voice" : "text",
+        speech_seconds: voice ? speechSeconds : null,
       })
       .select("id")
       .single();
     if (error || !data) {
+      if (isDev) console.error("[writer] submit failed:", error?.code ?? "no data", error?.message ?? "");
       setSubmitting(false);
       setMessage("We couldn't save your answer just now. It's still here. Please try again.");
       return;
@@ -177,7 +188,11 @@ export function Writer({
       .delete()
       .eq("challenge_id", challenge.id)
       .filter("parent_attempt_id", parentAttemptId ? "eq" : "is", parentAttemptId ?? null);
-    track(isRevision ? "revision_submitted" : "answer_submitted", { challenge: challenge.slug, words });
+    track(isRevision ? "revision_submitted" : "answer_submitted", {
+      challenge: challenge.slug,
+      words,
+      input_mode: voice ? "voice" : "text",
+    });
     router.push(`/feedback/${data.id}`);
   }
 
@@ -190,6 +205,13 @@ export function Writer({
           ? "Draft saved on this device"
           : "";
 
+  const disabledReason =
+    auth.status === "loading"
+      ? "Starting your guest session…"
+      : auth.status === "ready" && !loaded
+        ? "Loading your draft…"
+        : null;
+
   return (
     <div className="space-y-3">
       <label htmlFor="answer" className="sr-only">
@@ -198,7 +220,7 @@ export function Writer({
       <Textarea
         id="answer"
         value={body}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => update(e.target.value)}
         maxLength={BODY_MAX_CHARS}
         disabled={!loaded}
         placeholder={loaded ? "Write your explanation here…" : "Loading your draft…"}
@@ -209,6 +231,13 @@ export function Writer({
         <span className="shrink-0 text-xs">{saveLabel}</span>
       </div>
 
+      <VoiceInput
+        wordCount={words}
+        disabled={!loaded || submitting}
+        onText={(text) => update(appendDictation(bodyRef.current, text))}
+        onListened={(seconds) => setSpeechSeconds((s) => s + seconds)}
+      />
+
       {message && (
         <p className="rounded-lg bg-secondary px-3 py-2 text-sm" role="status">
           {message}
@@ -216,9 +245,9 @@ export function Writer({
       )}
       {auth.status === "error" && (
         <p className="rounded-lg bg-secondary px-3 py-2 text-sm" role="status">
-          We couldn&apos;t start your session. Your draft is safe on this device.{" "}
+          {guestSessionMessage(auth.errorCode)} Your draft is safe on this device.{" "}
           <button type="button" className="underline underline-offset-4" onClick={auth.retry}>
-            Try again
+            Retry
           </button>
         </p>
       )}
@@ -229,8 +258,13 @@ export function Writer({
         onClick={onSubmit}
         disabled={submitting || auth.status !== "ready" || !loaded}
       >
-        {submitting ? "Saving…" : auth.status === "loading" ? "Getting ready…" : isRevision ? "Submit revision" : "Submit for feedback"}
+        {submitting ? "Saving…" : isRevision ? "Submit revision" : "Submit for feedback"}
       </Button>
+      {disabledReason && (
+        <p className="text-center text-xs text-muted-foreground" role="status">
+          {disabledReason}
+        </p>
+      )}
       <p className="text-xs text-muted-foreground">{AI_PRIVACY_NOTE}</p>
     </div>
   );

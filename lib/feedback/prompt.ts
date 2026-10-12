@@ -66,7 +66,12 @@ export interface FeedbackInput {
   audience: string;
   answer: string;
   previous?: { answer: string };
+  /** The answer was dictated with browser speech-to-text. */
+  spoken?: boolean;
 }
+
+export const SPOKEN_NOTE =
+  "This answer was dictated and auto-transcribed. Ignore punctuation, capitalization and likely transcription slips; judge the ideas and explanation.";
 
 export function buildUserMessage(input: FeedbackInput): string {
   const parts = [
@@ -74,6 +79,7 @@ export function buildUserMessage(input: FeedbackInput): string {
     `<challenge>\n${neutralizeTags(input.challengePrompt)}\n</challenge>`,
     `<audience>\n${neutralizeTags(input.audience)}\n</audience>`,
   ];
+  if (input.spoken) parts.push(SPOKEN_NOTE);
   parts.push(`<answer>\n${neutralizeTags(input.answer)}\n</answer>`);
   if (input.previous) {
     parts.push(

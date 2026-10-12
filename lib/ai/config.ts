@@ -16,4 +16,11 @@ export const AI_SETTINGS = {
   requestTimeoutMs: 25_000,
   // Wait before the single retry after a 429.
   rateLimitBackoffMs: 2_000,
+  // Retries for brief server errors (500/503 "overloaded"): up to 3, about 1s, 2s, 4s apart.
+  serverRetryMax: 3,
+  serverBackoffMs: 1_000,
+  // Hard ceiling for one request including all retries and waits (route limit is 60s).
+  totalBudgetMs: 50_000,
+  // Do not start another attempt with less time than this left.
+  minAttemptMs: 5_000,
 };

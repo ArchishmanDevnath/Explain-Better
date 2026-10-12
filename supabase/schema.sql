@@ -220,3 +220,23 @@ create unique index if not exists revision_surveys_user_once_idx on public.revis
 
 -- Per-IP daily limit lookups.
 create index if not exists ai_calls_ip_hash_created_idx on public.ai_calls (ip_hash, created_at);
+
+-- ---------------------------------------------------------------------------
+-- Session 3 additions (safe to re-run): voice answers
+-- ---------------------------------------------------------------------------
+alter table public.attempts add column if not exists input_mode text not null default 'text';
+alter table public.attempts add column if not exists speech_seconds int;
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'attempts_input_mode_check') then
+    alter table public.attempts
+      add constraint attempts_input_mode_check check (input_mode in ('text', 'voice'));
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'attempts_speech_seconds_check') then
+    alter table public.attempts
+      add constraint attempts_speech_seconds_check check (speech_seconds is null or speech_seconds between 0 and 3600);
+  end if;
+end $$;
+
+-- Ask the API to reload its column list right away.
+notify pgrst, 'reload schema';

@@ -16,7 +16,8 @@
     "seed": "tsx --env-file=.env.local scripts/seed-challenges.ts",
     "golden": "tsx --env-file=.env.local scripts/run-golden.ts",
     "golden:consistency": "tsx --env-file=.env.local scripts/golden-consistency.ts",
-    "smoke": "tsx --env-file=.env.local scripts/smoke.ts"
+    "smoke": "tsx --env-file=.env.local scripts/smoke.ts",
+    "doctor": "tsx --env-file=.env.local scripts/doctor.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",

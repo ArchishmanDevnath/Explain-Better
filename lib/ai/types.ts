@@ -31,6 +31,8 @@ export interface StructuredRequest {
   system: string;
   user: string;
   jsonSchema: Record<string, unknown>;
+  /** Optional absolute deadline (ms since epoch) shared across several calls. */
+  deadline?: number;
 }
 
 export type StructuredResult =
