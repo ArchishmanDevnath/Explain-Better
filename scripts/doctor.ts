@@ -1,6 +1,8 @@
 // Health check for the setup. Runs the same database calls the app makes, as a
 // throwaway anonymous user, then deletes that user. Prints PASS/FAIL only.
 // Usage: npm run doctor
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const REQUIRED = [
@@ -99,9 +101,10 @@ async function main() {
       .select("id", { count: "exact" })
       .eq("is_published", true)
       .limit(1);
+    const expected = (JSON.parse(readFileSync(join(process.cwd(), "docs/challenges.json"), "utf8")) as unknown[]).length;
     if (chError) fail("Challenges table", hintFor(chError), chError);
-    else if (count !== 40) fail(`Challenges seeded (found ${count ?? 0}, expected 40)`, "Run: npm run seed");
-    else pass("40 challenges are seeded");
+    else if (count !== expected) fail(`Challenges seeded (found ${count ?? 0}, expected ${expected})`, "Run: npm run seed");
+    else pass(`${expected} challenges are seeded`);
     const challengeId = challenges?.[0]?.id as string | undefined;
     if (!challengeId) return;
 
@@ -157,7 +160,12 @@ async function main() {
       else pass("Feedback page query works");
     }
 
-    // 10. Server-only tables reachable with the service role.
+    // 10. Columns the server routes write (model answer cache, thumbs).
+    const { error: fbColsError } = await admin.from("feedback").select("model_answer, helpful, justifications, audience_fit_note").limit(1);
+    if (fbColsError) fail("Feedback columns (model_answer, helpful)", hintFor(fbColsError), fbColsError);
+    else pass("Feedback columns exist");
+
+    // 11. Server-only tables reachable with the service role.
     const { error: callsError } = await admin.from("ai_calls").select("id", { head: true, count: "exact" }).limit(1);
     if (callsError) fail("ai_calls table (service role)", hintFor(callsError), callsError);
     else pass("Service role can read ai_calls");

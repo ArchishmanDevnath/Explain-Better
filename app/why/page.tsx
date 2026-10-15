@@ -28,10 +28,10 @@ const APPLIED = [
 
 export default function WhyPage() {
   return (
-    <article className="space-y-8 leading-relaxed">
-      <section className="space-y-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Why bother?</h1>
-        <p className="text-lg">
+    <article className="mx-auto max-w-3xl space-y-12 leading-relaxed">
+      <section className="animate-rise max-w-2xl space-y-4">
+        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Why bother?</h1>
+        <p className="font-display text-xl leading-snug sm:text-2xl">
           Because explaining something to another person is one of the quickest ways to find out
           what you actually understand, and to get clearer about it.
         </p>
@@ -43,20 +43,20 @@ export default function WhyPage() {
       </section>
 
       <section className="space-y-3" aria-labelledby="research-title">
-        <h2 id="research-title" className="text-lg font-semibold">
+        <h2 id="research-title" className="font-display text-2xl font-semibold tracking-tight">
           What research suggests
         </h2>
-        <ul className="grid gap-3">
+        <ul className="grid gap-4">
           {RESEARCH_SOURCES.map((s) => (
-            <li key={s.id} className="rounded-2xl border bg-card p-5">
-              <p>{s.finding}</p>
+            <li key={s.id} className="rounded-3xl border bg-card p-6 shadow-soft">
+              <p className="text-[1.0625rem]">{s.finding}</p>
               <p className="mt-3 text-xs text-muted-foreground">
                 {s.authors} ({s.year}). {s.title}. <em>{s.journal}</em>, {s.citation}.{" "}
                 <a
                   href={s.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="break-all underline underline-offset-4 hover:text-foreground"
+                  className="break-all underline underline-offset-4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   {s.url.replace("https://", "")}
                 </a>
@@ -66,8 +66,9 @@ export default function WhyPage() {
         </ul>
       </section>
 
-      <section className="rounded-2xl border border-primary/30 bg-accent/40 p-5" aria-labelledby="honest-title">
-        <h2 id="honest-title" className="font-semibold">
+      <section className="relative overflow-hidden rounded-3xl border border-primary/25 bg-accent p-6 shadow-soft sm:p-8" aria-labelledby="honest-title">
+        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-primary" />
+        <h2 id="honest-title" className="font-display text-2xl font-semibold tracking-tight">
           What we can&apos;t promise
         </h2>
         <p className="mt-2">
@@ -81,20 +82,20 @@ export default function WhyPage() {
       </section>
 
       <section className="space-y-3" aria-labelledby="applied-title">
-        <h2 id="applied-title" className="text-lg font-semibold">
+        <h2 id="applied-title" className="font-display text-2xl font-semibold tracking-tight">
           How Explain Better uses this
         </h2>
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2">
           {APPLIED.map((a) => (
-            <li key={a.title} className="rounded-2xl border bg-card p-5">
-              <h3 className="font-medium">{a.title}</h3>
+            <li key={a.title} className="lift rounded-3xl border bg-card p-6 shadow-soft">
+              <h3 className="font-display text-lg font-semibold">{a.title}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{a.body}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <Link href="/" className={buttonVariants({ size: "lg", className: "h-12 w-full text-base" })}>
+      <Link href="/" className={buttonVariants({ size: "lg", className: "h-14 w-full text-base" })}>
         Start
       </Link>
     </article>

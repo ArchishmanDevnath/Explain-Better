@@ -36,7 +36,7 @@ export interface StructuredRequest {
 }
 
 export type StructuredResult =
-  | { ok: true; text: string; calls: AICallLog[] }
+  | { ok: true; text: string; calls: AICallLog[]; /** The model that actually answered. */ model: string }
   | { ok: false; error: AIErrorCode; calls: AICallLog[] };
 
 export interface AIProvider {

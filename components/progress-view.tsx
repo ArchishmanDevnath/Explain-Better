@@ -1,8 +1,10 @@
 "use client";
 
+import { ChevronRight, Flame, PenLine, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
+import { BandChip } from "@/components/band";
 import { RetryState } from "@/components/retry-state";
 import { SaveProgressCard } from "@/components/save-progress-card";
 import { DeleteAccount, ProWaitlist } from "@/components/small-forms";
@@ -14,7 +16,6 @@ import { METRICS, type MetricName } from "@/lib/generated/rubric";
 import { averagePerMetric, streakDays } from "@/lib/progress";
 import { guestSessionMessage } from "@/lib/session-messages";
 import { createClient } from "@/lib/supabase/client";
-import { cn } from "@/lib/utils";
 
 type Row = {
   id: string;
@@ -48,11 +49,17 @@ export function ProgressView() {
 
   const load = useCallback(async () => {
     setError(false);
-    const { data, error: dbError } = await createClient()
-      .from("attempts")
-      .select("id, created_at, parent_attempt_id, challenges(title), feedback(band, overall, scores)")
-      .order("created_at", { ascending: false })
-      .limit(200);
+    let res;
+    try {
+      res = await createClient()
+        .from("attempts")
+        .select("id, created_at, parent_attempt_id, challenges(title), feedback(band, overall, scores)")
+        .order("created_at", { ascending: false })
+        .limit(200);
+    } catch {
+      return setError(true);
+    }
+    const { data, error: dbError } = res;
     if (dbError) {
       if (process.env.NODE_ENV === "development") {
         console.error("[progress] query failed:", dbError.code, dbError.message);
@@ -83,20 +90,38 @@ export function ProgressView() {
   }, []);
 
   if (auth.status === "error") {
-    return <RetryState message={`${guestSessionMessage(auth.errorCode)} Please try again.`} onRetry={auth.retry} />;
+    return (
+      <div className="mx-auto max-w-3xl">
+        <RetryState message={`${guestSessionMessage(auth.errorCode)} Please try again.`} onRetry={auth.retry} />
+      </div>
+    );
   }
   if (error) {
-    return <RetryState message="We couldn't load your answers. Please try again." onRetry={load} />;
+    return (
+      <div className="mx-auto max-w-3xl">
+        <RetryState message="We couldn't load your answers. Please try again." onRetry={load} />
+      </div>
+    );
   }
   if (auth.status === "loading") {
-    return <p className="text-sm text-muted-foreground" role="status">Starting your guest session…</p>;
+    return (
+      <div className="mx-auto max-w-3xl space-y-4">
+        <p className="text-sm text-muted-foreground" role="status">
+          Starting your guest session…
+        </p>
+        <Skeleton className="h-32 w-full rounded-3xl" />
+      </div>
+    );
   }
   if (items === null) {
     return (
-      <div className="space-y-4" aria-busy="true">
-        <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-32 w-full rounded-2xl" />
-        <Skeleton className="h-48 w-full rounded-2xl" />
+      <div className="mx-auto max-w-3xl space-y-4" aria-busy="true">
+        <Skeleton className="h-9 w-48" />
+        <div className="grid grid-cols-2 gap-4">
+          <Skeleton className="h-24 w-full rounded-3xl" />
+          <Skeleton className="h-24 w-full rounded-3xl" />
+        </div>
+        <Skeleton className="h-48 w-full rounded-3xl" />
       </div>
     );
   }
@@ -107,55 +132,83 @@ export function ProgressView() {
   const trend = scored.slice(0, 10).reverse();
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-semibold tracking-tight">Your progress</h1>
+    <div className="mx-auto max-w-3xl space-y-5">
+      <h1 className="animate-rise font-display text-3xl font-semibold tracking-tight sm:text-4xl">Your progress</h1>
 
       {items.length === 0 ? (
-        <div className="space-y-4 rounded-2xl border bg-card p-6 text-center">
+        <div className="animate-rise space-y-5 rounded-3xl border border-dashed bg-card p-8 text-center">
+          <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
+            <PenLine aria-hidden="true" className="size-6" />
+          </span>
           <p className="text-muted-foreground">
             Nothing here yet. Write your first explanation and your progress will show up here.
           </p>
-          <Link href="/" className={buttonVariants({ size: "lg", className: "h-12 w-full text-base" })}>
+          <Link href="/" className={buttonVariants({ size: "lg", className: "h-12 w-full text-base sm:w-auto sm:px-10" })}>
             Start
           </Link>
         </div>
       ) : (
         <>
-          <section className="grid grid-cols-2 gap-3">
-            <Stat label="Day streak" value={String(streak)} />
-            <Stat label="Answers written" value={String(items.length)} />
+          <section className="grid grid-cols-2 gap-4">
+            <Stat label="Day streak" value={String(streak)} icon={Flame} index={1} />
+            <Stat label="Answers written" value={String(items.length)} icon={PenLine} index={2} />
           </section>
 
           {trend.length > 1 && (
-            <section className="rounded-2xl border bg-card p-5">
+            <section
+              className="animate-rise rounded-3xl border bg-card p-6 shadow-soft"
+              style={{ "--i": 3 } as React.CSSProperties}
+            >
               <h2 className="text-sm font-semibold">Last {trend.length} scores</h2>
-              <div className="mt-4 flex h-24 items-end gap-1.5" role="img" aria-label={`Overall scores, oldest to newest: ${trend.map((t) => Number(t.feedback!.overall).toFixed(1)).join(", ")}`}>
-                {trend.map((t) => (
-                  <div
-                    key={t.id}
-                    className="flex-1 rounded-t bg-primary/70"
-                    style={{ height: `${Math.max(6, (Number(t.feedback!.overall) / 5) * 100)}%` }}
-                  />
-                ))}
+              <div className="relative mt-5">
+                <div className="pointer-events-none absolute inset-0 flex flex-col justify-between" aria-hidden="true">
+                  {[5, 2.5, 0].map((v) => (
+                    <div key={v} className="flex items-center gap-2">
+                      <span className="w-6 text-right text-[10px] text-muted-foreground tabular-nums">{v}</span>
+                      <span className="h-px flex-1 border-t border-dashed" />
+                    </div>
+                  ))}
+                </div>
+                <div
+                  className="ml-8 flex h-32 items-end gap-1.5 sm:gap-2.5"
+                  role="img"
+                  aria-label={`Overall scores, oldest to newest: ${trend.map((t) => Number(t.feedback!.overall).toFixed(1)).join(", ")}`}
+                >
+                  {trend.map((t, n) => (
+                    <div
+                      key={t.id}
+                      className="animate-grow flex-1 rounded-t-md bg-gradient-to-t from-primary/70 to-primary"
+                      style={
+                        {
+                          height: `${Math.max(6, (Number(t.feedback!.overall) / 5) * 100)}%`,
+                          "--i": n,
+                        } as React.CSSProperties
+                      }
+                    />
+                  ))}
+                </div>
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">Oldest on the left, newest on the right. Out of 5.</p>
+              <p className="mt-3 text-xs text-muted-foreground">Oldest on the left, newest on the right. Out of 5.</p>
             </section>
           )}
 
           {scored.length > 0 && (
-            <section className="rounded-2xl border bg-card p-5">
+            <section
+              className="animate-rise rounded-3xl border bg-card p-6 shadow-soft"
+              style={{ "--i": 4 } as React.CSSProperties}
+            >
               <h2 className="text-sm font-semibold">Average by skill</h2>
-              <ul className="mt-3 space-y-2.5">
-                {METRICS.map((m) => (
+              <ul className="mt-4 space-y-3.5">
+                {METRICS.map((m, n) => (
                   <li key={m} className="text-sm">
-                    <div className="flex justify-between">
+                    <div className="flex justify-between gap-3">
                       <span>{m}</span>
-                      <span className="tabular-nums text-muted-foreground">{averages[m]?.toFixed(1) ?? "—"}</span>
+                      <span className="text-muted-foreground tabular-nums">{averages[m]?.toFixed(1) ?? "—"}</span>
                     </div>
-                    <div className="mt-1 h-2 rounded-full bg-secondary" aria-hidden="true">
+                    <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
                       <div
-                        className="h-2 rounded-full bg-primary"
-                        style={{ width: `${((averages[m] ?? 0) / 5) * 100}%` }}
+                        className="animate-fill h-2 rounded-full bg-primary"
+                        style={{ width: `${((averages[m] ?? 0) / 5) * 100}%`, "--i": n } as React.CSSProperties}
                       />
                     </div>
                   </li>
@@ -164,14 +217,17 @@ export function ProgressView() {
             </section>
           )}
 
-          <section className="rounded-2xl border bg-card p-5">
+          <section
+            className="animate-rise rounded-3xl border bg-card p-6 shadow-soft"
+            style={{ "--i": 5 } as React.CSSProperties}
+          >
             <h2 className="text-sm font-semibold">Your answers</h2>
             <ul className="mt-2 divide-y">
               {items.map((item) => (
                 <li key={item.id}>
                   <Link
                     href={`/feedback/${item.id}`}
-                    className="flex items-center justify-between gap-3 rounded py-3 hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="group -mx-2 flex min-h-14 items-center justify-between gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-secondary/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-medium">{item.title}</span>
@@ -180,13 +236,18 @@ export function ProgressView() {
                         {item.isRevision ? " · revision" : ""}
                       </span>
                     </span>
-                    <span
-                      className={cn(
-                        "shrink-0 rounded-full px-2.5 py-1 text-xs",
-                        item.feedback ? "bg-secondary" : "text-muted-foreground",
+                    <span className="flex shrink-0 items-center gap-2">
+                      {item.feedback ? (
+                        <BandChip band={item.feedback.band} />
+                      ) : (
+                        <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground">
+                          Get feedback
+                        </span>
                       )}
-                    >
-                      {item.feedback ? item.feedback.band : "No feedback yet"}
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="size-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                      />
                     </span>
                   </Link>
                 </li>
@@ -205,11 +266,25 @@ export function ProgressView() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({
+  label,
+  value,
+  icon: Icon,
+  index,
+}: {
+  label: string;
+  value: string;
+  icon: LucideIcon;
+  index: number;
+}) {
   return (
-    <div className="rounded-2xl border bg-card p-4">
-      <p className="text-2xl font-semibold tabular-nums">{value}</p>
-      <p className="text-xs text-muted-foreground">{label}</p>
+    <div
+      className="animate-rise rounded-3xl border bg-card p-5 shadow-soft"
+      style={{ "--i": index } as React.CSSProperties}
+    >
+      <Icon aria-hidden="true" className="size-5 text-primary" />
+      <p className="mt-3 font-display text-4xl font-semibold tabular-nums">{value}</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">{label}</p>
     </div>
   );
 }

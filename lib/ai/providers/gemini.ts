@@ -60,10 +60,18 @@ const SAFETY_FINISH_REASONS = new Set([
 
 class TimeoutError extends Error {}
 
+/** AI_THINKING_LEVEL (minimal | low | medium), Gemini 3+ only. Default from config. */
+function thinkingLevelFromEnv(env: Env): ThinkingLevelSetting | undefined {
+  const value = env.AI_THINKING_LEVEL?.trim().toLowerCase();
+  return value === "minimal" || value === "low" || value === "medium"
+    ? value
+    : AI_SETTINGS.thinkingLevel;
+}
+
 
 export function createGeminiProvider(options: GeminiProviderOptions = {}): AIProvider {
   const env = options.env ?? process.env;
-  const settings = { ...AI_SETTINGS, ...options.settings };
+  const settings = { ...AI_SETTINGS, thinkingLevel: thinkingLevelFromEnv(env), ...options.settings };
   const sleep = options.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
   let client = options.client;
 
@@ -158,34 +166,66 @@ export function createGeminiProvider(options: GeminiProviderOptions = {}): AIPro
       return { ok: false, error: "missing_key", calls: [] };
     }
 
-    // Everything (attempts plus waits) must finish before the deadline, so the
-    // 60-second route limit is never hit.
+    // Retry plan, all inside one deadline (45s by default; route limit is 60s):
+    // 1. primary model; 2. on a brief server error, primary once more after ~1s;
+    // 3. otherwise (timeout, repeat errors, short 429) switch to the fallback model.
+    // quota_exhausted, bad_config and missing_key never retry or fall back.
     const deadline = Math.min(req.deadline ?? Infinity, Date.now() + settings.totalBudgetMs);
+    const primary: string = model;
+    const fallback = settings.fallbackAttempts > 0 ? fallbackModel() : null;
     const calls: AICallLog[] = [];
-    let rateLimitRetries = 0;
-    let serverRetries = 0;
-    for (;;) {
-      const timeoutMs = Math.min(settings.requestTimeoutMs, deadline - Date.now());
-      const result = await callOnce(model, req, timeoutMs);
-      calls.push(result.log);
-      if (result.text !== undefined) return { ok: true, text: result.text, calls };
+    const tries = new Map<string, number>();
+    let current = primary;
+    let lastError: AIErrorCode = "provider_error";
 
-      let delay: number | null = null;
-      if (result.log.error === "rate_limited" && rateLimitRetries < 1) {
-        rateLimitRetries++;
-        delay = settings.rateLimitBackoffMs;
-      } else if (result.transient && serverRetries < settings.serverRetryMax) {
-        // Exponential backoff with jitter: about 1s, 2s, 4s.
-        delay = settings.serverBackoffMs * 2 ** serverRetries + Math.random() * settings.serverBackoffMs * 0.5;
-        serverRetries++;
-      }
-      // quota_exhausted, timeouts and other errors are not retried here.
-      const timeLeft = deadline - Date.now() - (delay ?? 0);
-      if (delay === null || timeLeft < settings.minAttemptMs) {
-        return { ok: false, error: result.log.error ?? "provider_error", calls };
-      }
-      await sleep(delay);
+    for (;;) {
+      const timeLeft = deadline - Date.now();
+      if (timeLeft < settings.minAttemptMs) break;
+      tries.set(current, (tries.get(current) ?? 0) + 1);
+      const result = await callOnce(current, req, Math.min(settings.requestTimeoutMs, timeLeft));
+      calls.push(result.log);
+      if (result.text !== undefined) return { ok: true, text: result.text, calls, model: current };
+      lastError = result.log.error ?? "provider_error";
+
+      const next = nextStep(lastError, Boolean(result.transient), current);
+      if (!next) break;
+      if (deadline - Date.now() - next.delay < settings.minAttemptMs) break;
+      await sleep(next.delay);
+      current = next.model;
     }
+    return { ok: false, error: lastError, calls };
+
+    /** Which model to try next and how long to wait, or null to stop. */
+    function nextStep(error: AIErrorCode, transient: boolean, used: string) {
+      const jitter = Math.random() * settings.transientBackoffMs * 0.5;
+      const canUse = (m: string, max: number) => (tries.get(m) ?? 0) < max;
+      const toFallback = (delay: number) =>
+        fallback && canUse(fallback, settings.fallbackAttempts)
+          ? { model: fallback, delay }
+          : null;
+
+      if (error === "rate_limited") {
+        // Short 429: wait, then go straight to the fallback (or retry primary once if there is none).
+        return toFallback(settings.rateLimitBackoffMs) ??
+          (!fallback && canUse(primary, 1 + settings.primaryRetries) ? { model: primary, delay: settings.rateLimitBackoffMs } : null);
+      }
+      if (error === "timeout") {
+        // A slow model rarely gets faster on the next try: use the fallback.
+        return toFallback(settings.transientBackoffMs * 0.5 + jitter);
+      }
+      if (transient) {
+        if (used === primary && canUse(primary, 1 + settings.primaryRetries)) {
+          return { model: primary, delay: settings.transientBackoffMs + jitter };
+        }
+        return toFallback(settings.transientBackoffMs + jitter);
+      }
+      return null; // quota_exhausted, safety_block, bad_config, missing_key, etc.
+    }
+  }
+
+  /** Fallback model: AI_FALLBACK_MODEL, else AI_FAST_MODEL. Null if neither is set. */
+  function fallbackModel(): string | null {
+    return env.AI_FALLBACK_MODEL?.trim() || env.AI_FAST_MODEL?.trim() || null;
   }
 
   return { name: "gemini", modelFor, generateStructured };

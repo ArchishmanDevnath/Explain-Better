@@ -73,7 +73,8 @@ export async function generateFeedback(
     if (result.ok) {
       const parsed = parseFeedback(result.text, input.answer, Boolean(input.previous));
       if (parsed) {
-        return { ok: true, feedback: parsed, model: model ?? "unknown", promptVersion: PROMPT_VERSION, calls };
+        // Record the model that actually answered (may be the fallback).
+        return { ok: true, feedback: parsed, model: result.model, promptVersion: PROMPT_VERSION, calls };
       }
       lastError = "invalid_output";
       // The provider call itself worked; record that the content was rejected.

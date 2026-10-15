@@ -58,6 +58,8 @@ create table if not exists public.feedback (
 -- Columns added after the first version (kept for re-runs on older databases)
 alter table public.feedback add column if not exists justifications jsonb;
 alter table public.feedback add column if not exists audience_fit_note text;
+alter table public.feedback add column if not exists model_answer text;
+alter table public.feedback add column if not exists helpful boolean;
 
 -- ---------------------------------------------------------------------------
 -- drafts: autosaved, not-yet-submitted text (one per user per challenge)

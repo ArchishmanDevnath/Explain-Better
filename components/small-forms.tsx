@@ -1,5 +1,6 @@
 "use client";
 
+import { ThumbsDown, ThumbsUp, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { resetAnalytics, track } from "@/lib/analytics";
@@ -38,28 +39,30 @@ export function FeedbackThumbs({ attemptId, initial }: { attemptId: string; init
     }
   }
 
-  const button = (helpful: boolean, label: string, icon: string) => (
+  const button = (helpful: boolean, label: string, Icon: LucideIcon) => (
     <button
       type="button"
       onClick={() => choose(helpful)}
       aria-pressed={value === helpful}
       aria-label={label}
       className={cn(
-        "rounded-full border px-4 py-2 text-lg transition-colors",
+        "press inline-flex size-11 items-center justify-center rounded-full border transition-colors",
         focusRing,
-        value === helpful ? "border-primary bg-accent" : "bg-card hover:bg-accent/40",
+        value === helpful
+          ? "border-primary bg-accent text-accent-foreground"
+          : "bg-card text-muted-foreground hover:bg-accent/50 hover:text-foreground",
       )}
     >
-      {icon}
+      <Icon aria-hidden="true" className="size-[18px]" />
     </button>
   );
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border bg-card p-4 pl-6 shadow-soft">
       <span className="text-sm">{value === null ? "Was this feedback helpful?" : "Thanks for telling us."}</span>
       <div className="flex gap-2">
-        {button(true, "Yes, helpful", "👍")}
-        {button(false, "Not helpful", "👎")}
+        {button(true, "Yes, helpful", ThumbsUp)}
+        {button(false, "Not helpful", ThumbsDown)}
       </div>
       {error && <span className="text-sm text-muted-foreground">Couldn&apos;t save that. Try again?</span>}
     </div>
@@ -87,11 +90,15 @@ export function RevisionSurvey({ attemptId }: { attemptId: string }) {
   }
 
   if (done) {
-    return <p className="rounded-2xl border bg-card p-4 text-sm">Thank you, that really helps us.</p>;
+    return (
+      <p className="animate-fade rounded-3xl border bg-success p-5 text-sm text-success-foreground">
+        Thank you, that really helps us.
+      </p>
+    );
   }
   return (
-    <div className="space-y-3 rounded-2xl border bg-card p-4">
-      <p className="text-sm font-medium">Did your second version feel better?</p>
+    <div className="animate-rise space-y-3 rounded-3xl border bg-card p-6 shadow-soft">
+      <p className="font-medium">Did your second version feel better?</p>
       <div className="flex gap-2">
         <Button variant="outline" onClick={() => answer(true)}>
           Yes
@@ -123,14 +130,14 @@ export function ProWaitlist({ compact = false }: { compact?: boolean }) {
 
   if (state === "done") {
     return (
-      <p className={cn("text-sm", !compact && "rounded-2xl border bg-card p-5")} role="status">
+      <p className={cn("text-sm", !compact && "rounded-3xl border bg-card p-6 shadow-soft")} role="status">
         You&apos;re on the list. We&apos;ll email you when Pro is ready.
       </p>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className={cn("space-y-2", !compact && "rounded-2xl border bg-card p-5")}>
+    <form onSubmit={onSubmit} className={cn("space-y-3", !compact && "rounded-3xl border bg-card p-6 shadow-soft")}>
       <p className={cn(compact ? "text-xs" : "text-sm")}>
         <span className="font-semibold">Explain Better Pro is coming.</span>{" "}
         <span className="text-muted-foreground">Personalised practice plans. Join the waitlist.</span>
@@ -146,9 +153,9 @@ export function ProWaitlist({ compact = false }: { compact?: boolean }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
-          className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+          className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-3.5 text-base outline-none transition-[border-color,box-shadow] duration-200 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
         />
-        <Button type="submit" variant="outline" className="h-10" disabled={state === "sending"}>
+        <Button type="submit" variant="outline" disabled={state === "sending"}>
           {state === "sending" ? "Joining…" : "Join"}
         </Button>
       </div>
@@ -192,7 +199,10 @@ export function DeleteAccount() {
       <button
         type="button"
         onClick={() => setStep("confirm")}
-        className={cn("text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground", focusRing)}
+        className={cn(
+          "inline-flex min-h-11 items-center rounded text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground",
+          focusRing,
+        )}
       >
         Delete my account and data
       </button>
@@ -200,7 +210,7 @@ export function DeleteAccount() {
   }
 
   return (
-    <div role="alertdialog" aria-labelledby="delete-title" className="space-y-3 rounded-2xl border bg-card p-5">
+    <div role="alertdialog" aria-labelledby="delete-title" className="animate-rise space-y-3 rounded-3xl border bg-card p-6 shadow-soft">
       <p id="delete-title" className="font-semibold">
         Delete everything?
       </p>

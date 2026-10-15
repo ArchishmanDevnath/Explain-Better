@@ -26,9 +26,12 @@ Stack: Next.js (App Router, TypeScript), Tailwind + shadcn/ui, Supabase (Postgre
 
 | Command | What it does | Live AI calls? |
 |---|---|---|
-| `npm run doctor` | Checks env var names, Supabase, guest sign-in, seeding and the exact database calls the app makes (with a throwaway user it then deletes). Prints PASS/FAIL with a fix hint | no |
+| `npm run doctor` | Checks env var names, Supabase, guest sign-in, seeding (count must match `docs/challenges.json`) and the exact database calls the app makes (with a throwaway user it then deletes). Prints PASS/FAIL with a fix hint | no |
+| `npm run ai:recent` | Last 40 AI calls (model, success, error, latency) and today's counts per error. No user text | no |
+| `npm run latency -- --yes` | Times one golden answer on the configured models (up to 6 calls). `--models a,b` tests other models; `--why` shows which check failed | **yes** |
 | `npm run dev` | Starts the app locally | when you submit |
-| `npm run seed` | Loads `docs/challenges.json` into the database | no |
+| `npm run validate:challenges` | Checks `docs/challenges.json`: fields, unique titles and slugs, difficulty 1 to 3, allowed types, prompt length, and that the original 40 are unchanged. Prints counts per type and topic | no |
+| `npm run seed` | Loads `docs/challenges.json` into the database (upsert by title, safe to re-run) | no |
 | `npm test` | Unit tests with a fake AI | **no** |
 | `npm run lint` / `npm run typecheck` / `npm run build` | Code checks and production build | no |
 | `npm run smoke` | One tiny real call per model; prints model, success and latency | **yes (2 calls)** |
@@ -47,7 +50,15 @@ The golden scripts ask for confirmation (skip it with `-- --yes`). They stop imm
 - [ ] Authentication → Sign In / Providers → **Allow anonymous sign-ins**: ON
 - [ ] Authentication → Sign In / Providers → Email: ON
 - [ ] Authentication → URL Configuration → Site URL and Redirect URLs (`http://localhost:3000/**`, `https://your-app.vercel.app/**`)
-- [ ] Run `npm run seed`, then `npm run doctor` (all PASS)
+- [ ] Run `npm run validate:challenges`, `npm run seed`, then `npm run doctor` (all PASS)
+
+## Challenge types
+
+There are 15 types: the original six (explain, analogy, simplify, constraint, summarize, argue) and nine added later (persuade, spot-the-flaw, pitch, story, how-to, decision, estimate, empathy, two-level). Labels, one-line descriptions and icons live in `lib/challenge-types.ts`; an unknown type still shows, with a generic icon. How challenges are designed, the quality checklist and the sources for every fact are in `docs/CHALLENGE_DESIGN.md`. To add challenges: append them to the end of `docs/challenges.json` (never edit the first 40), run `npm run validate:challenges`, then `npm run seed`.
+
+## Look and feel
+
+Light and dark themes. The app follows the device setting until someone taps the sun/moon button in the header; that choice is remembered on that device (via `next-themes`, with no flash on load). All colours are CSS variables in `app/globals.css`, including the three band colours (Clear, Mostly clear, Needs work). Headings use the Fraunces serif; body text uses Geist. Animations are gentle and switch off when the device asks for reduced motion.
 
 ## Voice answers
 
@@ -55,7 +66,16 @@ The golden scripts ask for confirmation (skip it with `-- --yes`). They stop imm
 
 ## Reliability
 
-Gemini sometimes returns "503 overloaded". The server retries brief server errors up to 3 times with growing waits, always within a 50-second budget, so the 60-second route limit is never hit. The feedback page then tries once more by itself after 5 seconds ("Google's AI is busy, trying again…"), and only then shows a Retry button. The answer is saved before any AI call.
+Gemini sometimes returns "503 overloaded" or is slow. Each feedback request follows one plan inside a 45-second budget (the route limit is 60s):
+
+1. Main model (`AI_FEEDBACK_MODEL`), 20-second timeout.
+2. On a brief server error (500/503), wait about 1 second and try the main model once more.
+3. Then, or straight away after a timeout or a short 429, switch to `AI_FALLBACK_MODEL` (up to 2 tries). No attempt starts with less than 5 seconds left.
+4. A daily quota error, a bad model name or a missing key never retries.
+
+The model that actually answered is saved on the feedback row and in `ai_calls`. The page shows a timer, lets people edit, delete or try another challenge while they wait, and shows a Try again button if it fails. The answer is always saved first.
+
+**Daily limits** count only successful AI results, so failures and retries never use up a person's allowance. The global cap counts successes plus quota refusals.
 
 ## 4. Environment variables
 
@@ -68,6 +88,8 @@ Gemini sometimes returns "503 overloaded". The server retries brief server error
 | `GEMINI_API_KEY` | server only | **yes** |
 | `AI_FEEDBACK_MODEL` | server (e.g. `gemini-3.8-flash`) | no |
 | `AI_FAST_MODEL` | server, used for model answers (e.g. `gemini-3.5-flash-lite`) | no |
+| `AI_FALLBACK_MODEL` | server, used when the main model is busy or slow (default: `AI_FAST_MODEL`). Must copy quotes exactly; check with `npm run latency` | no |
+| `AI_THINKING_LEVEL` | Gemini 3+ only: `minimal`, `low` (default) or `medium`. Some models reject `minimal` | no |
 | `AI_USER_DAILY_LIMIT` | AI requests per person per day (default 10) | no |
 | `AI_IP_DAILY_LIMIT` | AI requests per network per day (default 30) | no |
 | `AI_GLOBAL_DAILY_CAP` | AI requests in total per day (default 150) | no |

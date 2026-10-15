@@ -318,5 +318,325 @@
     "topic": "geography",
     "difficulty": 2,
     "audience": "Londoner"
+  },
+  {
+    "title": "UPI for a cash-only grandfather",
+    "prompt": "Convince your grandfather, who has always paid cash and keeps his change in a steel tin, to try UPI on his next trip to the vegetable market. Do it without once making him feel old.",
+    "type": "persuade",
+    "topic": "money",
+    "difficulty": 2,
+    "audience": "grandfather who has always paid cash"
+  },
+  {
+    "title": "Helmet for the two-minute ride",
+    "prompt": "Persuade your teenage cousin to wear a helmet even for the two-minute scooter ride to school. He says “nothing happens in two minutes.” No gory scare stories allowed.",
+    "type": "persuade",
+    "topic": "health basics",
+    "difficulty": 1,
+    "audience": "teenage cousin who skips the helmet on short rides"
+  },
+  {
+    "title": "One concert for a football fan",
+    "prompt": "Persuade your football-obsessed flatmate to come to one live classical music concert with you. You may only use things they already love about football to make your case.",
+    "type": "persuade",
+    "topic": "music",
+    "difficulty": 3,
+    "audience": "football-obsessed flatmate"
+  },
+  {
+    "title": "One bottle doesn’t matter",
+    "prompt": "A colleague says “one person’s plastic bottle doesn’t matter,” so why bother with a refillable one? Change their mind kindly, without guilt-tripping or lecturing.",
+    "type": "persuade",
+    "topic": "nature",
+    "difficulty": 2,
+    "audience": "colleague who thinks one person makes no difference"
+  },
+  {
+    "title": "Vote in the society election",
+    "prompt": "Your neighbour calls the housing-society committee election “all drama” and never votes. Persuade them to vote this year by naming one concrete thing the committee decides that touches their daily life.",
+    "type": "persuade",
+    "topic": "civics",
+    "difficulty": 2,
+    "audience": "neighbour who calls society elections drama"
+  },
+  {
+    "title": "Summer is not about distance",
+    "prompt": "A classmate says:\n“Summers are hot because Earth is closest to the sun in summer.”\nCorrect them kindly in under 100 words, and give them one fact they can check for themselves.",
+    "type": "spot-the-flaw",
+    "topic": "nature",
+    "difficulty": 2,
+    "audience": "classmate"
+  },
+  {
+    "title": "The other 90 percent of your brain",
+    "prompt": "Your gym buddy says:\n“We only use 10 percent of our brain. Imagine what we could do with the rest!”\nCorrect the idea without killing their enthusiasm for learning.",
+    "type": "spot-the-flaw",
+    "topic": "health basics",
+    "difficulty": 3,
+    "audience": "enthusiastic gym buddy"
+  },
+  {
+    "title": "Not under that tree",
+    "prompt": "Storm clouds roll in on a hill trek and someone in your group says:\n“Lightning never strikes the same place twice, so let’s shelter under the tree that got hit last year.”\nCorrect this in under 80 words, before anyone walks over.",
+    "type": "spot-the-flaw",
+    "topic": "nature",
+    "difficulty": 1,
+    "audience": "trekking group in a hurry"
+  },
+  {
+    "title": "The wall you can’t see from the Moon",
+    "prompt": "A guide on a Great Wall tour announces:\n“This is the only human-made thing you can see from the Moon.”\nA curious 12-year-old in the group asks you whether that is true. Answer them.",
+    "type": "spot-the-flaw",
+    "topic": "travel",
+    "difficulty": 2,
+    "audience": "curious 12-year-old tourist"
+  },
+  {
+    "title": "Dosa cart, one breath",
+    "prompt": "You run a dosa cart outside a metro station. Pitch it to a commuter rushing past at 8:40 a.m. in 30 words or fewer, so they remember you tomorrow morning.",
+    "type": "pitch",
+    "topic": "cuisine",
+    "difficulty": 1,
+    "audience": "commuter rushing to the metro"
+  },
+  {
+    "title": "Stay one more day",
+    "prompt": "In 50 words or fewer, pitch your hometown’s least-famous festival to a backpacker who is deciding whether to change their train ticket and stay one extra day.",
+    "type": "pitch",
+    "topic": "travel",
+    "difficulty": 2,
+    "audience": "backpacker with a train to catch"
+  },
+  {
+    "title": "Kabaddi for a sports hater",
+    "prompt": "In under 60 words, pitch kabaddi to a friend who finds all sport boring, so that they agree to watch one full match with you this weekend.",
+    "type": "pitch",
+    "topic": "sports",
+    "difficulty": 2,
+    "audience": "friend who finds all sport boring"
+  },
+  {
+    "title": "Password managers in a lift",
+    "prompt": "You have one lift ride, about 100 words, to pitch a password manager to your manager, who uses the same password everywhere and is quite proud of remembering it.",
+    "type": "pitch",
+    "topic": "technology",
+    "difficulty": 3,
+    "audience": "manager who reuses one password"
+  },
+  {
+    "title": "The soap hero",
+    "prompt": "Explain why washing with soap beats water alone as a tiny story in exactly three parts: the germs arrive, the hero shows up, the ending. Tell it to a 6-year-old who says “I already washed with water.”",
+    "type": "story",
+    "topic": "health basics",
+    "difficulty": 1,
+    "audience": "6-year-old who rinsed with water only"
+  },
+  {
+    "title": "Why the batting order matters",
+    "prompt": "Explain why a cricket team’s batting order matters through a story about one match, told in exactly five sentences: setup, problem, choice, twist, lesson. Your listener thinks you should just send the best batter in first.",
+    "type": "story",
+    "topic": "sports",
+    "difficulty": 2,
+    "audience": "friend who would always send the best batter first"
+  },
+  {
+    "title": "Phishing at the sabzi market",
+    "prompt": "Explain phishing to your aunt as a story set entirely in her neighbourhood vegetable market, with a beginning, a trick and a moral. Save every tech word for the final line.",
+    "type": "story",
+    "topic": "technology",
+    "difficulty": 2,
+    "audience": "aunt who shops at the local market"
+  },
+  {
+    "title": "A rumour in four messages",
+    "prompt": "Show how a false rumour spreads in a family WhatsApp group, as a story told in exactly four messages, so your cousin understands why checking before forwarding matters.",
+    "type": "story",
+    "topic": "media literacy",
+    "difficulty": 3,
+    "audience": "cousin who forwards everything"
+  },
+  {
+    "title": "Shoelaces over the phone",
+    "prompt": "Teach a 6-year-old to tie their shoelaces over a phone call. You can’t show anything, and their parent is holding the phone on speaker.",
+    "type": "how-to",
+    "topic": "practical skills",
+    "difficulty": 2,
+    "audience": "6-year-old listening on speakerphone"
+  },
+  {
+    "title": "First masala chai",
+    "prompt": "Teach a flatmate from Norway who has never made tea how to make masala chai on a gas stove, so it doesn’t boil over and they know exactly when to switch off the flame.",
+    "type": "how-to",
+    "topic": "cuisine",
+    "difficulty": 1,
+    "audience": "flatmate who has never made tea"
+  },
+  {
+    "title": "Boarding a local at rush hour",
+    "prompt": "A visiting friend must take a Mumbai local train at rush hour and get off at the right station, safely. Write the instructions they will read on the platform.",
+    "type": "how-to",
+    "topic": "travel",
+    "difficulty": 2,
+    "audience": "visiting friend on a busy platform"
+  },
+  {
+    "title": "Roadside flat tyre",
+    "prompt": "Teach a total beginner to replace a bicycle’s punctured inner tube using a basic repair kit, written so they can follow it at the roadside with oily hands.",
+    "type": "how-to",
+    "topic": "practical skills",
+    "difficulty": 3,
+    "audience": "beginner cyclist with a flat tyre"
+  },
+  {
+    "title": "Train or flight to Goa",
+    "prompt": "Your family of four is going from Mumbai to Goa for a long weekend, and your dad asks: train or flight? Recommend one in your first sentence, then give him the two reasons that matter most.",
+    "type": "decision",
+    "topic": "travel",
+    "difficulty": 1,
+    "audience": "dad planning a family trip"
+  },
+  {
+    "title": "Tamil first or English first",
+    "prompt": "Your startup’s grocery app is launching in Chennai. The founder asks whether the first version should be in Tamil, English, or both. Recommend one in your first line and justify it to her.",
+    "type": "decision",
+    "topic": "language",
+    "difficulty": 3,
+    "audience": "startup founder"
+  },
+  {
+    "title": "Repair or replace the laptop",
+    "prompt": "Your mother’s five-year-old laptop needs a repair that costs about a third of a new one, and she asks you to decide. Answer first, then show the one comparison that settled it.",
+    "type": "decision",
+    "topic": "money",
+    "difficulty": 2,
+    "audience": "mother who wants a clear answer"
+  },
+  {
+    "title": "One sport for every student",
+    "prompt": "Your school can add one after-school sport: football or swimming. Recommend one, answer first, to a principal whose biggest worry is that every student can take part.",
+    "type": "decision",
+    "topic": "sports",
+    "difficulty": 3,
+    "audience": "school principal"
+  },
+  {
+    "title": "Streetlights or rainwater",
+    "prompt": "Your residents’ association can afford either more streetlights or a rainwater-harvesting pit this year. Recommend one to the committee chair in your first sentence, and say what would change your mind.",
+    "type": "decision",
+    "topic": "civics",
+    "difficulty": 3,
+    "audience": "residents’ association chair"
+  },
+  {
+    "title": "Chai in a coffee city",
+    "prompt": "Estimate how many cups of tea are drunk in Chennai, a famously filter-coffee city, on a single weekday. Show each step so a sceptical friend can check, and challenge, every number.",
+    "type": "estimate",
+    "topic": "cuisine",
+    "difficulty": 2,
+    "audience": "sceptical friend"
+  },
+  {
+    "title": "Gully cricket balls",
+    "prompt": "Estimate how many tennis balls get lost in one weekend of gully cricket across your city. Make every assumption visible so a doubtful uncle could swap in his own numbers.",
+    "type": "estimate",
+    "topic": "sports",
+    "difficulty": 2,
+    "audience": "doubtful uncle"
+  },
+  {
+    "title": "Leaves on one tree",
+    "prompt": "Estimate how many leaves are on a big tree near your home, for a curious 10-year-old who wants to check your maths with their own eyes.",
+    "type": "estimate",
+    "topic": "nature",
+    "difficulty": 2,
+    "audience": "curious 10-year-old"
+  },
+  {
+    "title": "Songs on the morning metro",
+    "prompt": "Estimate how many songs are streamed during one morning rush hour on a big city’s metro, for a music-label executive who distrusts guesses. Make every step easy to check and to swap.",
+    "type": "estimate",
+    "topic": "music",
+    "difficulty": 3,
+    "audience": "music-label executive who distrusts guesses"
+  },
+  {
+    "title": "The trek is off",
+    "prompt": "You organised a weekend trek for friends, and the forest department has just closed the trail after landslides. Tell the group, two days before, clearly and kindly, and give them a real next step.",
+    "type": "empathy",
+    "topic": "travel",
+    "difficulty": 1,
+    "audience": "excited friends who booked leave"
+  },
+  {
+    "title": "Not this solo",
+    "prompt": "You run a school choir. Tell an eager 11-year-old that they haven’t got the solo this term, why, and what they can work on, so they still want to sing next week.",
+    "type": "empathy",
+    "topic": "music",
+    "difficulty": 2,
+    "audience": "eager 11-year-old choir member"
+  },
+  {
+    "title": "No biryani left",
+    "prompt": "You are the waiter. A family celebrating a birthday has waited 40 minutes, and the kitchen has just run out of the biryani they ordered. Tell them honestly and kindly, and offer something real.",
+    "type": "empathy",
+    "topic": "cuisine",
+    "difficulty": 1,
+    "audience": "family at a birthday dinner"
+  },
+  {
+    "title": "The launch has to slip",
+    "prompt": "Tell your client that their app launch must move back three weeks because your team found a security problem. Be clear, own it, and don’t blame anyone.",
+    "type": "empathy",
+    "topic": "technology",
+    "difficulty": 3,
+    "audience": "client counting on the launch date"
+  },
+  {
+    "title": "The ticket you promised",
+    "prompt": "You promised to lend your younger brother money for a concert ticket, but an unexpected bill just came up. Tell him you can’t, keeping both the honesty and the relationship.",
+    "type": "empathy",
+    "topic": "money",
+    "difficulty": 2,
+    "audience": "younger brother who was counting on you"
+  },
+  {
+    "title": "Leap years, twice",
+    "prompt": "Explain why we have leap years twice in one answer: first to a 7-year-old, then to a calendar-obsessed adult who wants the exact rule and the reason behind it.",
+    "type": "two-level",
+    "topic": "science",
+    "difficulty": 3,
+    "audience": "a 7-year-old, then a calendar-obsessed adult"
+  },
+  {
+    "title": "Why the ballot is secret",
+    "prompt": "Explain why voting is done in secret, twice: first to an 8-year-old voting for class monitor, then to a first-time voter who says it doesn’t matter who sees their choice.",
+    "type": "two-level",
+    "topic": "civics",
+    "difficulty": 3,
+    "audience": "an 8-year-old, then a first-time voter"
+  },
+  {
+    "title": "The beat drop, twice",
+    "prompt": "Explain what a “beat drop” is, twice: first to your grandmother who loves old film songs, then to a DJ student who wants a one-sentence definition they can use.",
+    "type": "two-level",
+    "topic": "music",
+    "difficulty": 2,
+    "audience": "a grandmother, then a DJ student"
+  },
+  {
+    "title": "Emergency fund, twice",
+    "prompt": "Explain what an emergency fund is, twice: first to a 12-year-old saving pocket money, then to a 25-year-old in their first job who plans to “just use the credit card.”",
+    "type": "two-level",
+    "topic": "money",
+    "difficulty": 1,
+    "audience": "a 12-year-old, then a first-jobber"
+  },
+  {
+    "title": "Break a leg, twice",
+    "prompt": "Explain what an idiom is, twice: first to a 7-year-old who was upset when told to “break a leg,” then to an adult learning English as their third language.",
+    "type": "two-level",
+    "topic": "language",
+    "difficulty": 1,
+    "audience": "a 7-year-old, then an adult English learner"
   }
 ]

@@ -46,6 +46,7 @@ const okCall: AICallLog = {
 export function okText(value: unknown): StructuredResult {
   return {
     ok: true,
+    model: "fake-model",
     text: typeof value === "string" ? value : JSON.stringify(value),
     calls: [okCall],
   };

@@ -25,3 +25,5 @@ Thumbs.db
 # test output
 scripts/output
 *.tsbuildinfo
+
+docs/PROGRESS.md

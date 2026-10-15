@@ -20,7 +20,7 @@ export type FeedbackErrorCode =
   | "bad_request"
   | "server_error";
 
-const SAVED = "Your answer is saved.";
+const SAVED = "Your answer is saved. You can find it under Progress.";
 
 export function friendlyFeedbackError(code: FeedbackErrorCode): string {
   switch (code) {

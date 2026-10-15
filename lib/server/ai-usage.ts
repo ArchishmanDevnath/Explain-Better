@@ -9,40 +9,72 @@ function intFromEnv(name: string, fallback: number): number {
 
 export type LimitResult = "ok" | "daily_limit" | "high_demand";
 
-/** Kinds that count toward personal limits: first tries only (retries are on us). */
-const COUNTED_KINDS = ["feedback", "model_answer"];
+export interface UsageCounts {
+  /** Successful AI results for this person today. */
+  userSuccesses: number;
+  /** Successful AI results from this network (IP hash) today. */
+  ipSuccesses: number;
+  /** Successful calls plus quota-type refusals (rate_limited, quota_exhausted) today. */
+  globalUsed: number;
+}
+
+export interface UsageLimits {
+  userLimit: number;
+  ipLimit: number;
+  globalCap: number;
+}
+
+export function limitsFromEnv(): UsageLimits {
+  return {
+    userLimit: intFromEnv("AI_USER_DAILY_LIMIT", 10),
+    ipLimit: intFromEnv("AI_IP_DAILY_LIMIT", 30),
+    globalCap: intFromEnv("AI_GLOBAL_DAILY_CAP", 150),
+  };
+}
 
 /**
- * Per-user and per-IP limits count first tries of feedback and model answers.
- * The global cap counts every call, because every call uses quota.
+ * Pure decision. Failed or retried calls never use up a person's allowance;
+ * only quota-type refusals count toward the global cap besides successes.
  */
+export function decideLimit(counts: UsageCounts, limits: UsageLimits): LimitResult {
+  if (counts.globalUsed >= limits.globalCap) return "high_demand";
+  if (counts.userSuccesses >= limits.userLimit) return "daily_limit";
+  // People on one network share an IP, so this limit is looser than the per-user one.
+  if (counts.ipSuccesses >= limits.ipLimit) return "daily_limit";
+  return "ok";
+}
+
 export async function checkAiLimits(
   admin: SupabaseClient,
   userId: string,
   ipHash: string | null,
 ): Promise<LimitResult> {
   const since = startOfAppDayIso();
-  const userLimit = intFromEnv("AI_USER_DAILY_LIMIT", 10);
-  const ipLimit = intFromEnv("AI_IP_DAILY_LIMIT", 30);
-  const globalCap = intFromEnv("AI_GLOBAL_DAILY_CAP", 150);
-  const counted = () =>
+  const successes = () =>
     admin
       .from("ai_calls")
       .select("id", { count: "exact", head: true })
-      .in("kind", COUNTED_KINDS)
+      .eq("success", true)
       .gte("created_at", since);
 
   const [globalRes, userRes, ipRes] = await Promise.all([
-    admin.from("ai_calls").select("id", { count: "exact", head: true }).gte("created_at", since),
-    counted().eq("user_id", userId),
-    ipHash ? counted().eq("ip_hash", ipHash) : Promise.resolve({ count: 0, error: null }),
+    admin
+      .from("ai_calls")
+      .select("id", { count: "exact", head: true })
+      .or("success.eq.true,error.in.(rate_limited,quota_exhausted)")
+      .gte("created_at", since),
+    successes().eq("user_id", userId),
+    ipHash ? successes().eq("ip_hash", ipHash) : Promise.resolve({ count: 0, error: null }),
   ]);
   if (globalRes.error || userRes.error || ipRes.error) throw new Error("Could not read AI usage");
-  if ((globalRes.count ?? 0) >= globalCap) return "high_demand";
-  if ((userRes.count ?? 0) >= userLimit) return "daily_limit";
-  // People on the same network share an IP, so this limit is looser than the per-user one.
-  if ((ipRes.count ?? 0) >= ipLimit) return "daily_limit";
-  return "ok";
+  return decideLimit(
+    {
+      userSuccesses: userRes.count ?? 0,
+      ipSuccesses: ipRes.count ?? 0,
+      globalUsed: globalRes.count ?? 0,
+    },
+    limitsFromEnv(),
+  );
 }
 
 /** Logs AI calls. Never stores user text, prompts or keys. */

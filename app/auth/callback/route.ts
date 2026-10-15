@@ -6,8 +6,9 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
   const next = url.searchParams.get("next") ?? "/progress";
-  // Only allow redirects inside this site.
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/progress";
+  // Only allow redirects inside this site ("/\evil.com" resolves off-site, so compare origins).
+  const resolved = next.startsWith("/") ? new URL(next, url.origin) : null;
+  const safeNext = resolved && resolved.origin === url.origin ? resolved.pathname + resolved.search : "/progress";
   const supabase = await createClient();
 
   const code = url.searchParams.get("code");

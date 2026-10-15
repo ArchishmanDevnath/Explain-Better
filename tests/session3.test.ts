@@ -1,82 +1,12 @@
-import { describe, expect, it, vi } from "vitest";
-import { createGeminiProvider } from "@/lib/ai/providers/gemini";
+import { describe, expect, it } from "vitest";
 import { buildSystemPrompt, buildUserMessage } from "@/lib/feedback";
 import { SPOKEN_NOTE } from "@/lib/feedback/prompt";
 import { RESEARCH_SOURCES } from "@/lib/research-sources";
 import { appendDictation, paceMessage, wordsPerMinute } from "@/lib/speech";
 import { failureStreak, goldenKey, pendingItems } from "@/scripts/golden-progress";
-import { GEMINI_ENV, INPUT, STRUCTURED_REQUEST, fakeGeminiClient, httpError, validOutput } from "./helpers";
+import { INPUT } from "./helpers";
 
-const ok = { text: JSON.stringify(validOutput()), candidates: [{ finishReason: "STOP" }] };
-
-function quietErrors() {
-  return vi.spyOn(console, "error").mockImplementation(() => {});
-}
-
-describe("Gemini 503 retries", () => {
-  it("retries 503 / UNAVAILABLE with growing, jittered waits, then succeeds", async () => {
-    const waits: number[] = [];
-    const { client, callCount } = fakeGeminiClient([
-      httpError(503, "The model is overloaded. Please try again later."),
-      httpError(503, "UNAVAILABLE"),
-      ok,
-    ]);
-    const log = quietErrors();
-    const result = await createGeminiProvider({
-      env: GEMINI_ENV,
-      client,
-      sleep: async (ms) => {
-        waits.push(ms);
-      },
-      settings: { minAttemptMs: 0 },
-    }).generateStructured(STRUCTURED_REQUEST);
-    log.mockRestore();
-    expect(result.ok).toBe(true);
-    expect(callCount()).toBe(3);
-    expect(waits).toHaveLength(2);
-    expect(waits[0]).toBeGreaterThanOrEqual(1000);
-    expect(waits[0]).toBeLessThan(1500);
-    expect(waits[1]).toBeGreaterThanOrEqual(2000);
-    expect(waits[1]).toBeLessThan(2500);
-  });
-
-  it("stops after the maximum number of server retries", async () => {
-    const { client, callCount } = fakeGeminiClient(Array.from({ length: 10 }, () => httpError(500)));
-    const log = quietErrors();
-    const result = await createGeminiProvider({
-      env: GEMINI_ENV,
-      client,
-      sleep: async () => {},
-      settings: { minAttemptMs: 0 },
-    }).generateStructured(STRUCTURED_REQUEST);
-    log.mockRestore();
-    expect(result).toMatchObject({ ok: false, error: "provider_error" });
-    expect(callCount()).toBe(4); // 1 try + 3 retries
-  });
-
-  it("never runs past the total time budget", async () => {
-    const { client } = fakeGeminiClient(Array.from({ length: 50 }, () => httpError(503)));
-    const log = quietErrors();
-    const started = Date.now();
-    await createGeminiProvider({
-      env: GEMINI_ENV,
-      client,
-      settings: { serverRetryMax: 50, serverBackoffMs: 40, totalBudgetMs: 250, minAttemptMs: 20 },
-    }).generateStructured(STRUCTURED_REQUEST);
-    log.mockRestore();
-    expect(Date.now() - started).toBeLessThan(400);
-  });
-
-  it("does not retry quota_exhausted", async () => {
-    const { client, callCount } = fakeGeminiClient([httpError(429, "limit: 0"), ok]);
-    const log = quietErrors();
-    const result = await createGeminiProvider({ env: GEMINI_ENV, client, sleep: async () => {} })
-      .generateStructured(STRUCTURED_REQUEST);
-    log.mockRestore();
-    expect(result).toMatchObject({ ok: false, error: "quota_exhausted" });
-    expect(callCount()).toBe(1);
-  });
-});
+// Retry and fallback tests live in session4.test.ts.
 
 describe("voice answers", () => {
   it("adds the dictation note to the user message only when spoken", () => {

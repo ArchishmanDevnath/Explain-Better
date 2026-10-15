@@ -1,5 +1,6 @@
 "use client";
 
+import { Mic, Square } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
@@ -181,7 +182,7 @@ export function VoiceInput({
   if (supported === null) return null;
   if (!supported) {
     return (
-      <p className="text-xs text-muted-foreground">
+      <p className="px-1 text-sm text-muted-foreground">
         Voice works in Chrome, Edge and Android browsers.
       </p>
     );
@@ -192,25 +193,27 @@ export function VoiceInput({
   const ss = String(elapsed % 60).padStart(2, "0");
 
   return (
-    <div className="space-y-2 rounded-xl border bg-card p-3">
+    <div className="space-y-3 rounded-xl bg-secondary/60 p-3">
       <div className="flex flex-wrap items-center gap-2">
         {listening ? (
           <>
-            <span className="flex items-center gap-2 text-sm" role="status" aria-live="polite">
+            <span className="flex items-center gap-2.5 text-sm font-medium tabular-nums" role="status" aria-live="polite">
               <span className="relative flex size-3" aria-hidden="true">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary/60" />
                 <span className="relative inline-flex size-3 rounded-full bg-primary" />
               </span>
               Listening… {mm}:{ss}
             </span>
-            <Button variant="outline" size="sm" className="ml-auto h-9" onClick={() => finish()}>
+            <Button variant="outline" className="ml-auto" onClick={() => finish()}>
+              <Square aria-hidden="true" className="size-3.5 fill-current" />
               Stop
             </Button>
           </>
         ) : (
           <>
-            <Button variant="outline" className="h-9" onClick={begin} disabled={disabled}>
-              <span aria-hidden="true">🎙️</span> Speak your answer
+            <Button variant="outline" onClick={begin} disabled={disabled}>
+              <Mic aria-hidden="true" />
+              Speak your answer
             </Button>
             <label htmlFor="voice-lang" className="sr-only">
               Voice language
@@ -219,7 +222,7 @@ export function VoiceInput({
               id="voice-lang"
               value={lang}
               onChange={(e) => setLang(e.target.value)}
-              className="h-9 rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-11 rounded-xl border border-input bg-card px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {VOICE_LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code}>
@@ -230,7 +233,7 @@ export function VoiceInput({
           </>
         )}
       </div>
-      {interim && <p className="text-sm italic text-muted-foreground">{interim}</p>}
+      {interim && <p className="animate-fade text-sm text-muted-foreground italic">{interim}</p>}
       {message && (
         <p className="text-sm" role="status">
           {message}

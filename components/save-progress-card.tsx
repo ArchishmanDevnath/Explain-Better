@@ -85,16 +85,16 @@ export function SaveProgressCard({ context, dismissible = true }: { context: str
   }
 
   return (
-    <section className="rounded-2xl border bg-card p-5" aria-labelledby="save-progress-title">
+    <section className="animate-rise rounded-3xl border bg-card p-6 shadow-soft" aria-labelledby="save-progress-title">
       <div className="flex items-start justify-between gap-3">
-        <h2 id="save-progress-title" className="font-semibold">
+        <h2 id="save-progress-title" className="font-display text-lg font-semibold">
           {mode === "save" ? "Save your progress" : "Log in"}
         </h2>
         {dismissible && (
           <button
             type="button"
             onClick={dismiss}
-            className="rounded text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="-mt-2 -mr-2 inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             Not now
           </button>
@@ -123,19 +123,19 @@ export function SaveProgressCard({ context, dismissible = true }: { context: str
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="h-11 w-full rounded-lg border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="h-12 w-full rounded-xl border border-input bg-card px-3.5 text-base outline-none transition-[border-color,box-shadow] duration-200 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
           {error && (
-            <p className="rounded-lg bg-secondary px-3 py-2 text-sm" role="status">
+            <p className="rounded-xl bg-info px-3.5 py-2.5 text-sm text-info-foreground" role="status">
               {error}
             </p>
           )}
-          <Button type="submit" className="h-11 w-full" disabled={state === "sending"}>
+          <Button type="submit" className="h-12 w-full" disabled={state === "sending"}>
             {state === "sending" ? "Sending…" : mode === "save" ? "Email me a link" : "Send login link"}
           </Button>
           <button
             type="button"
-            className="w-full text-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            className="min-h-11 w-full rounded text-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             onClick={() => {
               setMode(mode === "save" ? "login" : "save");
               setError(null);

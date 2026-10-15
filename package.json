@@ -14,10 +14,13 @@
     "pretest": "npm run generate",
     "test": "vitest run",
     "seed": "tsx --env-file=.env.local scripts/seed-challenges.ts",
+    "validate:challenges": "tsx scripts/validate-challenges.ts",
     "golden": "tsx --env-file=.env.local scripts/run-golden.ts",
     "golden:consistency": "tsx --env-file=.env.local scripts/golden-consistency.ts",
     "smoke": "tsx --env-file=.env.local scripts/smoke.ts",
-    "doctor": "tsx --env-file=.env.local scripts/doctor.ts"
+    "doctor": "tsx --env-file=.env.local scripts/doctor.ts",
+    "ai:recent": "tsx --env-file=.env.local scripts/ai-recent.ts",
+    "latency": "tsx --env-file=.env.local scripts/latency.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
@@ -28,6 +31,7 @@
     "cn": "^0.4.0",
     "lucide-react": "^1.53.0",
     "next": "16.4.0",
+    "next-themes": "^0.4.6",
     "posthog-js": "^1.438.2",
     "react": "19.3.0",
     "react-dom": "19.3.0",

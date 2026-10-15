@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight, Check, ChevronDown, Mic, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
@@ -19,31 +20,20 @@ import {
 import { countWords } from "@/lib/scoring";
 import { guestSessionMessage } from "@/lib/session-messages";
 import { appendDictation } from "@/lib/speech";
+import { draftKey, writeLocalDraft as writeLocal } from "@/lib/drafts";
 import { createClient } from "@/lib/supabase/client";
 import type { Challenge } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 type SaveState = "idle" | "saving" | "saved" | "local";
 
 const isDev = process.env.NODE_ENV === "development";
-
-function draftKey(challengeId: string, parentAttemptId?: string) {
-  return parentAttemptId ? `eb:draft:${challengeId}:${parentAttemptId}` : `eb:draft:${challengeId}`;
-}
 
 function readLocal(key: string): string {
   try {
     return localStorage.getItem(key) ?? "";
   } catch {
     return "";
-  }
-}
-
-function writeLocal(key: string, value: string) {
-  try {
-    if (value) localStorage.setItem(key, value);
-    else localStorage.removeItem(key);
-  } catch {
-    // Storage full or blocked: the database copy still works.
   }
 }
 
@@ -91,13 +81,17 @@ export function Writer({
     async function load() {
       let text = readLocal(key);
       if (!text && auth.status === "ready") {
-        const { data } = await createClient()
-          .from("drafts")
-          .select("body")
-          .eq("challenge_id", challenge.id)
-          .filter("parent_attempt_id", parentAttemptId ? "eq" : "is", parentAttemptId ?? null)
-          .maybeSingle();
-        text = data?.body ?? "";
+        try {
+          const { data } = await createClient()
+            .from("drafts")
+            .select("body")
+            .eq("challenge_id", challenge.id)
+            .filter("parent_attempt_id", parentAttemptId ? "eq" : "is", parentAttemptId ?? null)
+            .maybeSingle();
+          text = data?.body ?? "";
+        } catch {
+          // Offline or misconfigured: start from the starting text instead of hanging.
+        }
       }
       if (cancelled) return;
       const start = text || initialBody || "";
@@ -212,41 +206,76 @@ export function Writer({
         ? "Loading your draft…"
         : null;
 
+  const progress = Math.min(words / WORDS_GUIDE_HIGH, 1);
+  const overCap = words > WORDS_HARD_CAP;
+
   return (
-    <div className="space-y-3">
-      <label htmlFor="answer" className="sr-only">
-        Your explanation
-      </label>
-      <Textarea
-        id="answer"
-        value={body}
-        onChange={(e) => update(e.target.value)}
-        maxLength={BODY_MAX_CHARS}
-        disabled={!loaded}
-        placeholder={loaded ? "Write your explanation here…" : "Loading your draft…"}
-        className="min-h-60 bg-card text-base leading-relaxed"
-      />
-      <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
-        <span>{wordGuide(words)}</span>
-        <span className="shrink-0 text-xs">{saveLabel}</span>
+    <div className="space-y-4">
+      <div className="rounded-3xl border bg-card p-2 shadow-soft transition-[border-color,box-shadow] duration-200 focus-within:border-ring focus-within:shadow-lifted">
+        <label htmlFor="answer" className="sr-only">
+          Your explanation
+        </label>
+        <Textarea
+          id="answer"
+          value={body}
+          onChange={(e) => update(e.target.value)}
+          maxLength={BODY_MAX_CHARS}
+          disabled={!loaded}
+          placeholder={loaded ? "Write your explanation here…" : "Loading your draft…"}
+          className="min-h-64 resize-y border-0 bg-transparent px-4 py-4 text-base leading-relaxed shadow-none focus-visible:ring-0 md:text-[1.0625rem] dark:bg-transparent"
+        />
+        <div className="space-y-2 px-4 pt-1 pb-3">
+          <div className="h-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+            <div
+              className={cn(
+                "h-full w-full origin-left rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none",
+                overCap ? "bg-warning-foreground" : "bg-primary",
+              )}
+              style={{ transform: `scaleX(${progress})` }}
+            />
+          </div>
+          <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
+            <span aria-live="polite">{wordGuide(words)}</span>
+            <span className="flex shrink-0 items-center gap-1 text-xs">
+              {saveState === "saved" && <Check aria-hidden="true" className="size-3.5 text-primary" />}
+              {saveLabel}
+            </span>
+          </div>
+        </div>
       </div>
 
-      <VoiceInput
-        wordCount={words}
-        disabled={!loaded || submitting}
-        onText={(text) => update(appendDictation(bodyRef.current, text))}
-        onListened={(seconds) => setSpeechSeconds((s) => s + seconds)}
-      />
+      <details className="group rounded-2xl border bg-card shadow-soft">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-2xl px-4 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+          <Mic aria-hidden="true" className="size-4 text-primary" />
+          Prefer to speak? Use your voice
+          <ChevronDown
+            aria-hidden="true"
+            className="ml-auto size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+          />
+        </summary>
+        <div className="px-3 pb-3">
+          <VoiceInput
+            wordCount={words}
+            disabled={!loaded || submitting}
+            onText={(text) => update(appendDictation(bodyRef.current, text))}
+            onListened={(seconds) => setSpeechSeconds((s) => s + seconds)}
+          />
+        </div>
+      </details>
 
       {message && (
-        <p className="rounded-lg bg-secondary px-3 py-2 text-sm" role="status">
+        <p className="animate-fade rounded-xl bg-info px-4 py-3 text-sm text-info-foreground" role="status">
           {message}
         </p>
       )}
       {auth.status === "error" && (
-        <p className="rounded-lg bg-secondary px-3 py-2 text-sm" role="status">
+        <p className="rounded-xl bg-info px-4 py-3 text-sm text-info-foreground" role="status">
           {guestSessionMessage(auth.errorCode)} Your draft is safe on this device.{" "}
-          <button type="button" className="underline underline-offset-4" onClick={auth.retry}>
+          <button
+            type="button"
+            className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+            onClick={auth.retry}
+          >
             Retry
           </button>
         </p>
@@ -254,18 +283,27 @@ export function Writer({
 
       <Button
         size="lg"
-        className="h-12 w-full text-base"
+        className="group h-14 w-full text-base"
         onClick={onSubmit}
         disabled={submitting || auth.status !== "ready" || !loaded}
       >
         {submitting ? "Saving…" : isRevision ? "Submit revision" : "Submit for feedback"}
+        {!submitting && (
+          <ArrowRight
+            aria-hidden="true"
+            className="size-5 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+          />
+        )}
       </Button>
       {disabledReason && (
         <p className="text-center text-xs text-muted-foreground" role="status">
           {disabledReason}
         </p>
       )}
-      <p className="text-xs text-muted-foreground">{AI_PRIVACY_NOTE}</p>
+      <p className="flex items-start gap-2 text-xs text-muted-foreground">
+        <ShieldCheck aria-hidden="true" className="mt-px size-3.5 shrink-0" />
+        {AI_PRIVACY_NOTE}
+      </p>
     </div>
   );
 }

@@ -12,15 +12,18 @@ export const AI_SETTINGS = {
   thinkingBudget25: 1024 as number | undefined,
   // Thinking tokens count toward this limit, so keep it generous.
   maxOutputTokens: 8192,
-  // Per-request timeout. Two attempts must fit inside the route's 60 seconds.
-  requestTimeoutMs: 25_000,
-  // Wait before the single retry after a 429.
+  // Per-attempt timeout.
+  requestTimeoutMs: 20_000,
+  // Wait after a short 429 before moving to the fallback model.
   rateLimitBackoffMs: 2_000,
-  // Retries for brief server errors (500/503 "overloaded"): up to 3, about 1s, 2s, 4s apart.
-  serverRetryMax: 3,
-  serverBackoffMs: 1_000,
+  // Wait (plus jitter) before retrying after a brief server error (500/503/UNAVAILABLE).
+  transientBackoffMs: 1_000,
+  // Attempts allowed on the fallback model (AI_FALLBACK_MODEL) per request. 0 disables it.
+  fallbackAttempts: 2,
+  // Extra tries on the primary model after a brief server error.
+  primaryRetries: 1,
   // Hard ceiling for one request including all retries and waits (route limit is 60s).
-  totalBudgetMs: 50_000,
+  totalBudgetMs: 45_000,
   // Do not start another attempt with less time than this left.
   minAttemptMs: 5_000,
 };
