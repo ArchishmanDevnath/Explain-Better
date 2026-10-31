@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Geist } from "next/font/google";
 import Link from "next/link";
 import { AuthProvider } from "@/components/auth-provider";
+import { Effects } from "@/components/fx";
+import { MobileNav } from "@/components/mobile-nav";
 import { PostHogProvider } from "@/components/posthog-provider";
 import { SiteHeader } from "@/components/site-header";
 import { ProWaitlist } from "@/components/small-forms";
@@ -35,6 +37,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   // Matches --background in each theme (meta tags can't read CSS variables).
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f9f6ef" },
@@ -59,11 +62,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               >
                 Skip to content
               </a>
+              <div aria-hidden="true" className="scroll-progress" />
               <SiteHeader />
-              <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-8 pb-16 sm:pt-12">
+              <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-16 sm:px-6 sm:pt-12">
                 {children}
               </main>
-              <footer className="border-t bg-secondary/40">
+              <footer className="border-t bg-secondary/40 pb-28 sm:pb-0">
                 <div className="mx-auto grid w-full max-w-5xl gap-6 px-4 py-10 text-xs text-muted-foreground sm:grid-cols-[1fr_auto] sm:items-end">
                   <div className="max-w-md">
                     <ProWaitlist compact />
@@ -86,6 +90,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   </div>
                 </div>
               </footer>
+              <MobileNav />
+              <Effects />
             </PostHogProvider>
           </AuthProvider>
         </ThemeProvider>

@@ -193,6 +193,8 @@
   }
   html {
     @apply font-sans;
+    /* Decorative art may bleed past the edges; never allow sideways scrolling (clip keeps sticky working). */
+    overflow-x: clip;
     scrollbar-gutter: stable;
   }
   h1,
@@ -427,11 +429,293 @@
 .marquee {
   animation: eb-marquee 60s linear infinite;
 }
+.marquee-mask:hover .marquee,
+.marquee-mask:focus-within .marquee {
+  animation-play-state: paused;
+}
 .marquee-mask {
   mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
 }
 
+/* ===========================================================================
+   Interaction layer. Pointer effects are driven by components/fx.tsx.
+   =========================================================================== */
+
+/* Scroll reveal. Only hidden once JS is ready, so content never disappears without it. */
+.fx-ready [data-reveal]:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(28px);
+  filter: blur(6px);
+}
+.fx-ready [data-reveal="left"]:not(.is-visible) {
+  transform: translateX(-36px);
+}
+.fx-ready [data-reveal="right"]:not(.is-visible) {
+  transform: translateX(36px);
+}
+.fx-ready [data-reveal="scale"]:not(.is-visible) {
+  transform: scale(0.94);
+}
+[data-reveal] {
+  transition:
+    opacity 800ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 800ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 800ms ease-out;
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* Headline words rising out of a soft blur. */
+@keyframes eb-word {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em) rotate(2deg);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+.word-rise {
+  display: inline-block;
+  white-space: pre;
+  animation: eb-word 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(120ms + var(--w, 0) * 90ms);
+}
+
+/* Glint: light follows the pointer, and the card's edge lights up near it. */
+.glint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), var(--ring), transparent 70%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+.glint:hover::after {
+  opacity: 1;
+}
+
+[data-tilt] {
+  transition: transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+[data-magnetic] {
+  transition: transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* A slowly orbiting ring of light around the main call to action. Wrap the button in it. */
+@property --aura {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes eb-aura {
+  to {
+    --aura: 360deg;
+  }
+}
+.cta-aura {
+  position: relative;
+  display: inline-flex;
+  isolation: isolate;
+  border-radius: var(--radius-2xl);
+}
+.cta-aura::before,
+.cta-aura::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(from var(--aura), transparent 0 55%, var(--ring) 75%, var(--primary) 88%, transparent 100%);
+  animation: eb-aura 5s linear infinite;
+}
+.cta-aura::after {
+  inset: -8px;
+  filter: blur(16px);
+  opacity: 0.45;
+}
+
+/* A sheen that sweeps across primary buttons on hover. */
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, oklch(1 0 0 / 0.28) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+.shine:hover::after {
+  transform: translateX(120%);
+  transition: transform 800ms ease-out;
+}
+
+/* Motes of light drifting up through the hero. */
+@keyframes eb-mote {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(var(--dx, 20px), -260px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+.motes {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: radial-gradient(60% 70% at 50% 60%, black, transparent);
+}
+.motes span {
+  position: absolute;
+  bottom: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--ring);
+  box-shadow: 0 0 10px 2px color-mix(in oklch, var(--ring) 60%, transparent);
+  animation: eb-mote var(--t, 9s) ease-in infinite;
+  animation-delay: var(--d, 0s);
+}
+
+/* Logo: a small turn and glow on hover. */
+.logo-mark {
+  transition:
+    transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 500ms ease-out;
+}
+a:hover > .logo-mark {
+  transform: rotate(-12deg) scale(1.06);
+  box-shadow: 0 0 0 6px color-mix(in oklch, var(--ring) 18%, transparent);
+}
+
+/* Desktop nav: an ink line draws under the link. */
+.nav-ink::after {
+  content: "";
+  position: absolute;
+  left: 0.85rem;
+  right: 0.85rem;
+  bottom: 0.45rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 300ms ease-out;
+}
+.nav-ink:hover::after {
+  transform: scaleX(1);
+}
+
+/* Promise ring: segments light up one after another. */
+@keyframes eb-seg {
+  from {
+    opacity: 0;
+    stroke-width: 2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.ring-seg {
+  animation: eb-seg 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(300ms + var(--i, 0) * 220ms);
+}
+
+/* Page entrance on every navigation. */
+@keyframes eb-page {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-enter {
+  animation: eb-page 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Mobile tab bar: the active pill pops in. */
+@keyframes eb-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.tab-pill {
+  animation: eb-pop 350ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+/* Reading progress along the top edge (browsers with scroll-driven animations only). */
+.scroll-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    height: 2px;
+    transform-origin: left;
+    background: linear-gradient(90deg, var(--primary), var(--ring));
+    animation: eb-progress linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes eb-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+/* Touch devices: give a little feedback on press instead of hover effects. */
+@media (hover: none) {
+  .lift:active,
+  .glint:active {
+    transform: scale(0.985);
+    transition: transform 150ms ease-out;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .word-rise,
+  .ring-seg,
+  .page-enter,
+  .tab-pill,
+  .cta-aura::before,
+  .cta-aura::after,
+  .motes span,
+  .scroll-progress,
   .halo,
   .orbit-art,
   .marquee,
@@ -445,10 +729,17 @@
   .animate-pulse {
     animation: none !important;
   }
+  .scroll-progress,
+  .motes {
+    display: none !important;
+  }
   .lift,
   .press,
   .lift:hover,
-  .press:active {
+  .press:active,
+  [data-reveal],
+  [data-tilt],
+  [data-magnetic] {
     transition: none !important;
     transform: none !important;
   }

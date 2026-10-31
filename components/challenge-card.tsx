@@ -47,7 +47,8 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
   return (
     <Link
       href={`/challenge/${challenge.slug}`}
-      className="glint lift group flex h-full flex-col overflow-hidden rounded-3xl border bg-card p-6 shadow-soft hover:border-primary/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      data-tilt="5"
+      className="glint group flex h-full flex-col overflow-hidden rounded-3xl border bg-card p-5 shadow-soft hover:border-primary/30 hover:shadow-lifted sm:p-6 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
       <div className="flex flex-wrap gap-1.5">
         <TypeBadge type={challenge.type} />

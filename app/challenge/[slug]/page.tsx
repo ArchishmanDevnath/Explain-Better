@@ -36,13 +36,13 @@ export default async function ChallengePage({ params }: PageProps<"/challenge/[s
         <ArrowLeft aria-hidden="true" className="size-4" />
         All challenges
       </Link>
-      <section className="animate-rise relative overflow-hidden rounded-[2rem] border bg-card p-7 shadow-soft sm:p-10">
+      <section className="glint animate-rise relative overflow-hidden rounded-[2rem] border bg-card p-6 shadow-soft sm:p-10">
         <div aria-hidden="true" className="orbit-art text-primary opacity-50" />
         <div className="flex flex-wrap gap-2">
           <TypeBadge type={challenge.type} />
           <DifficultyBadge difficulty={challenge.difficulty} />
         </div>
-        <h1 className="mt-5 font-display text-4xl leading-[1.05] font-semibold tracking-tight sm:text-5xl">
+        <h1 className="mt-5 font-display text-[2.4rem] leading-[1.05] font-semibold tracking-tight sm:text-5xl">
           {challenge.title}
         </h1>
         <p className="mt-4 text-lg leading-relaxed whitespace-pre-line">{challenge.prompt}</p>

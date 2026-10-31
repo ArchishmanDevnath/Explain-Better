@@ -38,12 +38,12 @@ export function AccountView({ mode, reset, linkError, welcome }: { mode: AuthMod
   if (auth.isAnonymous) {
     return (
       <div className="mx-auto grid max-w-5xl items-stretch gap-6 md:grid-cols-[1.05fr_1fr]">
-        <section className="animate-rise relative overflow-hidden rounded-[2rem] border bg-primary p-8 text-primary-foreground shadow-lifted sm:p-10">
+        <section className="animate-rise relative order-2 overflow-hidden rounded-[2rem] border bg-primary p-6 text-primary-foreground shadow-lifted sm:p-10 md:order-none" data-tilt="2">
           <div aria-hidden="true" className="orbit-art" />
           <p className="text-xs font-semibold tracking-[0.3em] uppercase opacity-80">Your account</p>
-          <h1 className="mt-4 font-display text-4xl leading-[1.05] font-semibold sm:text-5xl">
+          <h2 className="mt-4 font-display text-3xl leading-[1.05] font-semibold sm:text-5xl">
             Keep every <em className="font-medium">idea</em> you&apos;ve made clearer.
-          </h1>
+          </h2>
           <ol className="mt-8 space-y-5">
             {PERKS.map((p, i) => (
               <li key={p.n} className="animate-rise flex gap-4" style={{ "--i": i + 1 } as React.CSSProperties}>
@@ -56,7 +56,8 @@ export function AccountView({ mode, reset, linkError, welcome }: { mode: AuthMod
             ))}
           </ol>
         </section>
-        <section className="animate-rise rounded-[2rem] border bg-card p-6 shadow-soft sm:p-8" style={{ "--i": 1 } as React.CSSProperties}>
+        <section className="glint animate-rise rounded-[2rem] border bg-card p-5 shadow-soft sm:p-8" style={{ "--i": 1 } as React.CSSProperties}>
+          <h1 className="mb-5 font-display text-3xl font-semibold md:sr-only">{mode === "login" ? "Welcome back" : "Save your progress"}</h1>
           {linkError && (
             <div className="mb-5">
               <Notice>That link didn&apos;t work. It may have expired or been opened in a different browser. Please log in below.</Notice>

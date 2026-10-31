@@ -14,7 +14,7 @@ export default async function ChallengesPage() {
         <p className="ornament mx-auto max-w-xs text-xs font-semibold tracking-[0.3em] uppercase">
           <span className="text-accent-foreground">The library</span>
         </p>
-        <h1 className="font-display text-5xl leading-none font-semibold tracking-tight sm:text-6xl">
+        <h1 className="font-display text-[2.75rem] leading-none font-semibold tracking-tight sm:text-6xl">
           {challenges?.length ? (
             <>
               {challenges.length} ideas, <em className="font-medium text-primary">one person each.</em>

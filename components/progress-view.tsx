@@ -10,6 +10,7 @@ import { SaveProgressCard } from "@/components/save-progress-card";
 import { DeleteAccount } from "@/components/small-forms";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useCountUp } from "@/components/use-count-up";
 import { track } from "@/lib/analytics";
 import { APP_TIMEZONE, PROMISE_SESSIONS, type Band } from "@/lib/constants";
 import { activityGrid, buildChains, greeting, skillExtremes, type Chain, type DashItem } from "@/lib/dashboard";
@@ -31,7 +32,7 @@ type Row = {
 type TodayChallenge = { slug: string; title: string; audience: string };
 
 const dateFormat = new Intl.DateTimeFormat("en-IN", { timeZone: APP_TIMEZONE, day: "numeric", month: "short" });
-const card = "animate-rise rounded-[2rem] border bg-card/90 p-6 shadow-soft backdrop-blur-sm sm:p-7";
+const card = "glint rounded-[2rem] border bg-card/90 p-5 shadow-soft backdrop-blur-sm transition-shadow duration-500 hover:shadow-lifted sm:p-7";
 const stagger = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
 export function ProgressView() {
@@ -116,7 +117,7 @@ export function ProgressView() {
         <p className="sr-only" role="status">
           Loading your dashboard…
         </p>
-        <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.6fr_1fr]">
           <Skeleton className="h-64 rounded-[2rem]" />
           <Skeleton className="h-64 rounded-[2rem]" />
         </div>
@@ -154,7 +155,7 @@ export function ProgressView() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.6fr_1fr]">
         <NextStep name={name} pending={pending[0]} today={today} />
         <PromiseRing done={revised.length} />
       </div>
@@ -166,7 +167,7 @@ export function ProgressView() {
         <Stat index={5} icon={Sparkles} value={latestBand ?? "—"} label="latest band" note={bestGain?.gain ? `Best revision: +${bestGain.gain.toFixed(1)}` : "Revise to see your gain"} small />
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_1fr]">
         <Activity timestamps={items.map((i) => i.createdAt)} />
         <Skills averages={averages} extremes={extremes} hasData={scored.length > 0} />
       </div>
@@ -271,12 +272,13 @@ function PromiseRing({ done }: { done: number }) {
               strokeLinecap="round"
               strokeDasharray={`${seg} ${circ - seg}`}
               strokeDashoffset={-i * (seg + gap)}
-              className={cn("transition-[stroke] duration-700", i < count ? "stroke-primary" : "stroke-muted")}
+              className={cn("ring-seg transition-[stroke] duration-700", i < count ? "stroke-primary" : "stroke-muted")}
+              style={{ "--i": i } as React.CSSProperties}
             />
           ))}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-5xl leading-none font-light tabular-nums">{count}</span>
+          <span className="text-5xl leading-none font-light tabular-nums"><CountUp value={count} /></span>
           <span className="text-xs text-muted-foreground">of {PROMISE_SESSIONS}</span>
         </div>
       </div>
@@ -308,9 +310,11 @@ function Stat({
   small?: boolean;
 }) {
   return (
-    <div className="lift animate-rise rounded-3xl border bg-card/90 p-5 shadow-soft" style={stagger(index)}>
+    <div className="glint animate-rise rounded-3xl border bg-card/90 p-4 shadow-soft sm:p-5" data-tilt="6" style={stagger(index)}>
       <Icon aria-hidden="true" className="size-5 text-accent-foreground" />
-      <p className={cn("mt-3 leading-none tracking-tight tabular-nums", small ? "font-display text-2xl font-semibold sm:text-3xl" : "text-4xl font-light sm:text-5xl")}>{value}</p>
+      <p className={cn("mt-3 leading-none tracking-tight tabular-nums", small ? "font-display text-2xl font-semibold sm:text-3xl" : "text-4xl font-light sm:text-5xl")}>
+        {typeof value === "number" ? <CountUp value={value} /> : value}
+      </p>
       <p className="mt-1.5 text-sm">{label}</p>
       <p className="mt-0.5 text-xs text-muted-foreground">{note}</p>
     </div>
@@ -323,7 +327,7 @@ function Activity({ timestamps }: { timestamps: string[] }) {
   const activeDays = days.filter((d) => d.count > 0).length;
   const level = (n: number) => (n === 0 ? "bg-muted" : n === 1 ? "bg-primary/40" : n === 2 ? "bg-primary/70" : "bg-primary");
   return (
-    <section className={card} style={stagger(6)} aria-labelledby="activity-title">
+    <section data-reveal className={card} style={stagger(6)} aria-labelledby="activity-title">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="activity-title" className="font-display text-2xl font-semibold">
           Practice rhythm
@@ -367,7 +371,7 @@ function Skills({
   hasData: boolean;
 }) {
   return (
-    <section className={card} style={stagger(7)} aria-labelledby="skills-title">
+    <section data-reveal className={card} style={stagger(7)} aria-labelledby="skills-title">
       <h2 id="skills-title" className="font-display text-2xl font-semibold">
         Your six skills
       </h2>
@@ -408,12 +412,12 @@ function Skills({
 
 function InProgress({ chains }: { chains: Chain[] }) {
   return (
-    <section className={card} style={stagger(8)} aria-labelledby="pending-title">
+    <section data-reveal className={card} style={stagger(8)} aria-labelledby="pending-title">
       <h2 id="pending-title" className="font-display text-2xl font-semibold">
         In progress
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">Challenges waiting for feedback or a second draft.</p>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+      <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {chains.slice(0, 6).map((c) => {
           const revise = c.status === "ready_to_revise";
           return (
@@ -441,7 +445,7 @@ function InProgress({ chains }: { chains: Chain[] }) {
 
 function History({ chains }: { chains: Chain[] }) {
   return (
-    <section className={card} style={stagger(9)} aria-labelledby="history-title">
+    <section data-reveal className={card} style={stagger(9)} aria-labelledby="history-title">
       <h2 id="history-title" className="font-display text-2xl font-semibold">
         Your journal
       </h2>
@@ -482,4 +486,9 @@ function History({ chains }: { chains: Chain[] }) {
       </ol>
     </section>
   );
+}
+
+/** A number that counts up from zero when it first appears. */
+function CountUp({ value }: { value: number }) {
+  return <>{Math.round(useCountUp(value, 900))}</>;
 }

@@ -82,16 +82,17 @@ export function SiteHeader() {
         <Link href="/" className={cn("flex items-center gap-2.5 rounded-lg py-2", focusRing)}>
           <span
             aria-hidden="true"
-            className="flex size-9 items-center justify-center rounded-full border border-primary/40 text-primary"
+            className="logo-mark flex size-9 items-center justify-center rounded-full border border-primary/40 text-primary"
           >
             <svg viewBox="0 0 32 32" className="size-5" fill="none" stroke="currentColor">
               <path d="M8 11h11a5 5 0 0 1 0 10h-3l-5 4v-4H8z" strokeWidth="1.6" strokeLinejoin="round" />
               <circle cx="24.5" cy="7.5" r="1.6" fill="currentColor" stroke="none" />
             </svg>
           </span>
-          <span className="font-display text-xl font-semibold tracking-tight max-[419px]:sr-only">Explain Better</span>
+          <span className="font-display text-xl font-semibold tracking-tight">Explain Better</span>
         </Link>
         <div className="flex items-center gap-1">
+          {/* Page links live in the bottom tab bar on phones. */}
           {NAV.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
@@ -100,7 +101,7 @@ export function SiteHeader() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative inline-flex h-11 items-center rounded-full px-3 text-sm transition-colors max-[379px]:px-2",
+                  "nav-ink relative hidden h-11 items-center rounded-full px-3 text-sm transition-colors sm:inline-flex",
                   focusRing,
                   active ? "bg-secondary font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
@@ -110,7 +111,9 @@ export function SiteHeader() {
             );
           })}
           <ThemeToggle />
-          <AccountButton active={pathname.startsWith("/account")} />
+          <span className="hidden sm:contents">
+            <AccountButton active={pathname.startsWith("/account")} />
+          </span>
         </div>
       </nav>
     </header>

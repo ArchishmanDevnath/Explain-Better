@@ -146,9 +146,9 @@ export function ChallengeList({ challenges }: { challenges: Challenge[] }) {
           <p className="text-xs text-muted-foreground" aria-live="polite">
             {shown.length} {shown.length === 1 ? "challenge" : "challenges"}
           </p>
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {shown.map((c, i) => (
-              <li key={c.id} className="animate-rise" style={{ "--i": Math.min(i, 12) } as React.CSSProperties}>
+              <li key={c.id} data-reveal style={{ "--i": i % 2 } as React.CSSProperties}>
                 <ChallengeCard challenge={c} />
               </li>
             ))}
