@@ -42,23 +42,19 @@ function ThemeToggle() {
 export function SiteHeader() {
   const pathname = usePathname();
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/75 backdrop-blur-md supports-[backdrop-filter]:bg-background/65">
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/70 backdrop-blur-md supports-[backdrop-filter]:bg-background/55">
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
         <Link href="/" className={cn("flex items-center gap-2.5 rounded-lg py-2", focusRing)}>
           <span
             aria-hidden="true"
-            className="flex size-8 items-center justify-center rounded-[10px] bg-primary text-primary-foreground shadow-soft"
+            className="flex size-9 items-center justify-center rounded-full border border-primary/40 text-primary"
           >
-            <svg viewBox="0 0 32 32" className="size-5" fill="none">
-              <path
-                d="M8 10h11a5 5 0 0 1 0 10h-3l-5 4v-4H8z"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinejoin="round"
-              />
+            <svg viewBox="0 0 32 32" className="size-5" fill="none" stroke="currentColor">
+              <path d="M8 11h11a5 5 0 0 1 0 10h-3l-5 4v-4H8z" strokeWidth="1.6" strokeLinejoin="round" />
+              <circle cx="24.5" cy="7.5" r="1.6" fill="currentColor" stroke="none" />
             </svg>
           </span>
-          <span className="font-display text-lg font-semibold tracking-tight max-[419px]:sr-only">Explain Better</span>
+          <span className="font-display text-xl font-semibold tracking-tight max-[419px]:sr-only">Explain Better</span>
         </Link>
         <div className="flex items-center gap-1">
           {NAV.map((item) => {

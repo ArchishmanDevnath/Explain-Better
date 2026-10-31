@@ -9,8 +9,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;
+  --font-heading: var(--font-serif-display), ui-serif, Georgia, "Times New Roman", serif;
+  --font-display: var(--font-serif-display), ui-serif, Georgia, "Times New Roman", serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -67,111 +67,114 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Light: warm paper neutrals, deep teal. Text pairs meet WCAG AA. */
+/* Light: "dawn on paper". Ivory paper, ink-indigo text, sage ink, candle-gold accents.
+   Low chroma throughout so it stays easy on the eyes. Text pairs meet WCAG AA. */
 :root {
-  --background: oklch(0.982 0.006 85);
-  --foreground: oklch(0.23 0.015 60);
-  --card: oklch(0.997 0.003 85);
-  --card-foreground: oklch(0.23 0.015 60);
-  --popover: oklch(0.997 0.003 85);
-  --popover-foreground: oklch(0.23 0.015 60);
-  --primary: oklch(0.43 0.08 190);
-  --primary-foreground: oklch(0.985 0.005 85);
-  --secondary: oklch(0.955 0.009 85);
-  --secondary-foreground: oklch(0.3 0.015 60);
-  --muted: oklch(0.955 0.009 85);
-  --muted-foreground: oklch(0.47 0.015 60);
-  --accent: oklch(0.945 0.025 185);
-  --accent-foreground: oklch(0.33 0.065 190);
-  --destructive: oklch(0.52 0.17 27);
-  --border: oklch(0.905 0.01 85);
-  --input: oklch(0.87 0.012 85);
-  --ring: oklch(0.55 0.08 190);
-  --chart-1: oklch(0.43 0.08 190);
-  --chart-2: oklch(0.6 0.09 185);
-  --chart-3: oklch(0.72 0.08 80);
+  --background: oklch(0.975 0.011 88);
+  --foreground: oklch(0.25 0.02 262);
+  --card: oklch(0.99 0.007 88);
+  --card-foreground: oklch(0.25 0.02 262);
+  --popover: oklch(0.99 0.007 88);
+  --popover-foreground: oklch(0.25 0.02 262);
+  --primary: oklch(0.44 0.06 172);
+  --primary-foreground: oklch(0.985 0.008 88);
+  --secondary: oklch(0.95 0.013 88);
+  --secondary-foreground: oklch(0.3 0.02 262);
+  --muted: oklch(0.95 0.013 88);
+  --muted-foreground: oklch(0.47 0.018 262);
+  --accent: oklch(0.955 0.03 88);
+  --accent-foreground: oklch(0.4 0.07 70);
+  --destructive: oklch(0.52 0.15 27);
+  --border: oklch(0.89 0.015 85);
+  --input: oklch(0.86 0.016 85);
+  --ring: oklch(0.6 0.08 80);
+  --chart-1: oklch(0.44 0.06 172);
+  --chart-2: oklch(0.62 0.07 172);
+  --chart-3: oklch(0.74 0.09 82);
   --chart-4: oklch(0.55 0.06 40);
-  --chart-5: oklch(0.38 0.03 60);
-  --radius: 0.75rem;
-  --sidebar: oklch(0.982 0.006 85);
-  --sidebar-foreground: oklch(0.23 0.015 60);
-  --sidebar-primary: oklch(0.43 0.08 190);
-  --sidebar-primary-foreground: oklch(0.985 0.005 85);
-  --sidebar-accent: oklch(0.955 0.009 85);
-  --sidebar-accent-foreground: oklch(0.3 0.015 60);
-  --sidebar-border: oklch(0.905 0.01 85);
-  --sidebar-ring: oklch(0.55 0.08 190);
+  --chart-5: oklch(0.4 0.03 262);
+  --radius: 0.7rem;
+  --sidebar: oklch(0.975 0.011 88);
+  --sidebar-foreground: oklch(0.25 0.02 262);
+  --sidebar-primary: oklch(0.44 0.06 172);
+  --sidebar-primary-foreground: oklch(0.985 0.008 88);
+  --sidebar-accent: oklch(0.95 0.013 88);
+  --sidebar-accent-foreground: oklch(0.3 0.02 262);
+  --sidebar-border: oklch(0.89 0.015 85);
+  --sidebar-ring: oklch(0.6 0.08 80);
 
-  --band-clear: oklch(0.93 0.04 180);
-  --band-clear-foreground: oklch(0.34 0.07 185);
-  --band-mostly: oklch(0.94 0.05 85);
-  --band-mostly-foreground: oklch(0.4 0.08 65);
-  --band-needs: oklch(0.935 0.025 40);
+  --band-clear: oklch(0.94 0.035 172);
+  --band-clear-foreground: oklch(0.36 0.06 172);
+  --band-mostly: oklch(0.945 0.045 88);
+  --band-mostly-foreground: oklch(0.4 0.08 68);
+  --band-needs: oklch(0.94 0.025 40);
   --band-needs-foreground: oklch(0.42 0.07 38);
-  --success: oklch(0.93 0.045 155);
-  --success-foreground: oklch(0.36 0.08 155);
-  --warning: oklch(0.94 0.05 85);
-  --warning-foreground: oklch(0.4 0.08 65);
-  --info: oklch(0.935 0.03 235);
-  --info-foreground: oklch(0.38 0.08 245);
+  --success: oklch(0.93 0.04 155);
+  --success-foreground: oklch(0.36 0.07 155);
+  --warning: oklch(0.945 0.045 88);
+  --warning-foreground: oklch(0.4 0.08 68);
+  --info: oklch(0.94 0.025 250);
+  --info-foreground: oklch(0.38 0.07 255);
 
-  --elevation-1: 0 1px 2px oklch(0.3 0.02 60 / 0.05), 0 2px 8px -2px oklch(0.3 0.02 60 / 0.06);
-  --elevation-2: 0 2px 4px oklch(0.3 0.02 60 / 0.05), 0 12px 32px -8px oklch(0.3 0.02 60 / 0.14);
-  --glow-1: oklch(0.78 0.08 185 / 0.45);
-  --glow-2: oklch(0.86 0.07 80 / 0.45);
+  --elevation-1: 0 1px 1px oklch(0.3 0.03 70 / 0.04), 0 4px 14px -6px oklch(0.3 0.03 70 / 0.08);
+  --elevation-2: 0 1px 2px oklch(0.3 0.03 70 / 0.05), 0 18px 40px -16px oklch(0.3 0.03 70 / 0.18);
+  --glow-1: oklch(0.9 0.08 85 / 0.6);
+  --glow-2: oklch(0.86 0.045 172 / 0.4);
+  --halo: oklch(0.7 0.08 80 / 0.35);
 }
 
-/* Dark: deep, soft ink (not pure black), luminous teal. */
+/* Dark: midnight indigo, lit by candle gold. Never pure black. */
 .dark {
-  --background: oklch(0.185 0.014 250);
-  --foreground: oklch(0.94 0.008 85);
-  --card: oklch(0.225 0.015 250);
-  --card-foreground: oklch(0.94 0.008 85);
-  --popover: oklch(0.225 0.015 250);
-  --popover-foreground: oklch(0.94 0.008 85);
-  --primary: oklch(0.76 0.09 185);
-  --primary-foreground: oklch(0.2 0.03 220);
-  --secondary: oklch(0.27 0.015 250);
-  --secondary-foreground: oklch(0.92 0.008 85);
-  --muted: oklch(0.27 0.015 250);
-  --muted-foreground: oklch(0.72 0.012 250);
-  --accent: oklch(0.29 0.035 200);
-  --accent-foreground: oklch(0.88 0.06 185);
-  --destructive: oklch(0.7 0.15 25);
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.7 0.09 185);
-  --chart-1: oklch(0.76 0.09 185);
-  --chart-2: oklch(0.62 0.08 190);
-  --chart-3: oklch(0.8 0.09 85);
+  --background: oklch(0.19 0.022 268);
+  --foreground: oklch(0.93 0.012 88);
+  --card: oklch(0.225 0.024 268);
+  --card-foreground: oklch(0.93 0.012 88);
+  --popover: oklch(0.225 0.024 268);
+  --popover-foreground: oklch(0.93 0.012 88);
+  --primary: oklch(0.83 0.075 85);
+  --primary-foreground: oklch(0.22 0.03 268);
+  --secondary: oklch(0.27 0.024 268);
+  --secondary-foreground: oklch(0.92 0.012 88);
+  --muted: oklch(0.27 0.024 268);
+  --muted-foreground: oklch(0.73 0.018 268);
+  --accent: oklch(0.27 0.03 268);
+  --accent-foreground: oklch(0.88 0.06 85);
+  --destructive: oklch(0.7 0.14 25);
+  --border: oklch(0.9 0.03 85 / 10%);
+  --input: oklch(0.9 0.03 85 / 15%);
+  --ring: oklch(0.78 0.08 85);
+  --chart-1: oklch(0.83 0.075 85);
+  --chart-2: oklch(0.7 0.06 172);
+  --chart-3: oklch(0.75 0.06 268);
   --chart-4: oklch(0.7 0.07 40);
-  --chart-5: oklch(0.85 0.01 85);
-  --sidebar: oklch(0.225 0.015 250);
-  --sidebar-foreground: oklch(0.94 0.008 85);
-  --sidebar-primary: oklch(0.76 0.09 185);
-  --sidebar-primary-foreground: oklch(0.2 0.03 220);
-  --sidebar-accent: oklch(0.27 0.015 250);
-  --sidebar-accent-foreground: oklch(0.94 0.008 85);
-  --sidebar-border: oklch(1 0 0 / 9%);
-  --sidebar-ring: oklch(0.7 0.09 185);
+  --chart-5: oklch(0.85 0.01 88);
+  --sidebar: oklch(0.225 0.024 268);
+  --sidebar-foreground: oklch(0.93 0.012 88);
+  --sidebar-primary: oklch(0.83 0.075 85);
+  --sidebar-primary-foreground: oklch(0.22 0.03 268);
+  --sidebar-accent: oklch(0.27 0.024 268);
+  --sidebar-accent-foreground: oklch(0.93 0.012 88);
+  --sidebar-border: oklch(0.9 0.03 85 / 10%);
+  --sidebar-ring: oklch(0.78 0.08 85);
 
-  --band-clear: oklch(0.31 0.05 185);
-  --band-clear-foreground: oklch(0.88 0.08 180);
-  --band-mostly: oklch(0.32 0.05 75);
-  --band-mostly-foreground: oklch(0.89 0.09 85);
+  --band-clear: oklch(0.31 0.045 172);
+  --band-clear-foreground: oklch(0.88 0.07 172);
+  --band-mostly: oklch(0.32 0.05 78);
+  --band-mostly-foreground: oklch(0.89 0.08 85);
   --band-needs: oklch(0.31 0.035 40);
   --band-needs-foreground: oklch(0.87 0.06 45);
-  --success: oklch(0.31 0.05 155);
-  --success-foreground: oklch(0.88 0.08 155);
-  --warning: oklch(0.32 0.05 75);
-  --warning-foreground: oklch(0.89 0.09 85);
-  --info: oklch(0.31 0.04 245);
-  --info-foreground: oklch(0.87 0.06 240);
+  --success: oklch(0.31 0.045 155);
+  --success-foreground: oklch(0.88 0.07 155);
+  --warning: oklch(0.32 0.05 78);
+  --warning-foreground: oklch(0.89 0.08 85);
+  --info: oklch(0.31 0.04 255);
+  --info-foreground: oklch(0.87 0.05 250);
 
-  --elevation-1: 0 1px 2px oklch(0 0 0 / 0.3), 0 2px 8px -2px oklch(0 0 0 / 0.3);
-  --elevation-2: 0 2px 4px oklch(0 0 0 / 0.3), 0 16px 36px -10px oklch(0 0 0 / 0.55);
-  --glow-1: oklch(0.55 0.09 190 / 0.35);
-  --glow-2: oklch(0.5 0.06 80 / 0.22);
+  --elevation-1: 0 1px 2px oklch(0 0 0 / 0.25), 0 4px 14px -6px oklch(0 0 0 / 0.35);
+  --elevation-2: 0 2px 4px oklch(0 0 0 / 0.3), 0 20px 44px -14px oklch(0 0 0 / 0.55);
+  --glow-1: oklch(0.62 0.09 80 / 0.22);
+  --glow-2: oklch(0.45 0.07 275 / 0.4);
+  --halo: oklch(0.83 0.075 85 / 0.22);
 }
 
 @layer base {
@@ -180,6 +183,11 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* A faint wash of morning light from the top, and a whisper of paper grain. */
+    background-image:
+      radial-gradient(120% 60% at 50% -10%, color-mix(in oklch, var(--glow-1) 55%, transparent), transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.45 0 0 0 0 0.35 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-attachment: fixed;
     /* Decorative glows may bleed past the edges; never allow sideways scrolling. */
     overflow-x: clip;
   }
@@ -191,6 +199,9 @@
   h2,
   h3 {
     text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
   ::selection {
     background: color-mix(in oklch, var(--primary) 22%, transparent);
@@ -316,7 +327,42 @@
   animation: eb-drift 18s ease-in-out infinite;
 }
 
+/* Fine-line halo drawn behind the hero headline: the "light dawning" motif. */
+.halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(560px, 120vw);
+  aspect-ratio: 1;
+  translate: -50% -55%;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--halo);
+  animation: eb-turn 140s linear infinite;
+}
+@keyframes eb-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Small ornamental divider: a hairline with a dot of light in the middle. */
+.ornament {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--ring);
+}
+.ornament::before,
+.ornament::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, color-mix(in oklch, currentColor 60%, transparent), transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .halo,
   .animate-rise,
   .animate-fade,
   .animate-fill,

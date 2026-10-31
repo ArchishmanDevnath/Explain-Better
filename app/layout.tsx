@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Geist } from "next/font/google";
+import { Cormorant_Garamond, Geist } from "next/font/google";
 import Link from "next/link";
 import { AuthProvider } from "@/components/auth-provider";
 import { PostHogProvider } from "@/components/posthog-provider";
@@ -9,7 +9,12 @@ import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["opsz", "SOFT"] });
+const serif = Cormorant_Garamond({
+  variable: "--font-serif-display",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
+});
 
 const description = "Practise explaining ideas clearly. Write, get honest feedback, revise, and see the difference.";
 
@@ -32,8 +37,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   // Matches --background in each theme (meta tags can't read CSS variables).
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf9f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#15191f" },
+    { media: "(prefers-color-scheme: light)", color: "#f9f6ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#161a2a" },
   ],
 };
 
@@ -43,7 +48,7 @@ const navLink =
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
   return (
-    <html lang="en" className={`${geist.variable} ${fraunces.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${geist.variable} ${serif.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="flex min-h-full flex-col" suppressHydrationWarning>
         <ThemeProvider>
           <AuthProvider>

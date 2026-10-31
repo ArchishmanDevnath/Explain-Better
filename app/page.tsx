@@ -17,6 +17,29 @@ const STEPS = [
 
 const PROMISE_SOURCE = RESEARCH_SOURCES.find((s) => s.id === "fleckenstein-2023")!;
 
+/** Fine-line sunburst behind the headline. Purely decorative. */
+function Halo() {
+  const rays = Array.from({ length: 48 }, (_, i) => i * 7.5);
+  return (
+    <svg aria-hidden="true" viewBox="0 0 400 400" className="halo" fill="none" stroke="currentColor">
+      <circle cx="200" cy="200" r="70" strokeWidth="0.75" />
+      <circle cx="200" cy="200" r="110" strokeWidth="0.5" strokeDasharray="1 5" />
+      <circle cx="200" cy="200" r="190" strokeWidth="0.4" />
+      {rays.map((deg, i) => (
+        <line
+          key={deg}
+          x1="200"
+          y1={i % 2 ? 72 : 60}
+          x2="200"
+          y2={i % 2 ? 50 : 20}
+          strokeWidth="0.6"
+          transform={`rotate(${deg} 200 200)`}
+        />
+      ))}
+    </svg>
+  );
+}
+
 const textLink =
   "inline-flex min-h-11 items-center rounded text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
@@ -28,25 +51,30 @@ export default async function HomePage() {
     <div className="mx-auto max-w-3xl space-y-12">
       <section className="relative isolate animate-rise space-y-4 pt-2 text-center sm:pt-6">
         <div className="hero-glow" aria-hidden="true" />
-        <h1 className="font-display text-4xl leading-[1.08] font-semibold tracking-tight sm:text-6xl">
-          Get better at explaining things.
+        <Halo />
+        <p className="text-xs font-medium tracking-[0.3em] text-muted-foreground uppercase">
+          A daily practice in clear thinking
+        </p>
+        <h1 className="font-display text-5xl leading-[1.02] font-semibold tracking-tight sm:text-7xl">
+          Get better at <em className="font-medium text-primary">explaining</em> things.
         </h1>
-        <p className="mx-auto max-w-xl text-lg text-muted-foreground">
+        <p className="mx-auto max-w-xl text-lg leading-relaxed text-muted-foreground">
           Explain one idea to one person. Get honest feedback. Revise it. Watch it get clearer.
         </p>
       </section>
 
       <section
         aria-labelledby="promise-title"
-        className="animate-rise relative overflow-hidden rounded-3xl border border-primary/25 bg-accent p-6 shadow-soft sm:p-8"
+        className="animate-rise relative overflow-hidden rounded-3xl border bg-card/80 p-6 text-center shadow-soft backdrop-blur-sm sm:px-12 sm:py-10"
         style={{ "--i": 1 } as React.CSSProperties}
       >
-        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-primary" />
-        <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">Our promise</p>
-        <h2 id="promise-title" className="mt-3 font-display text-2xl leading-snug font-semibold tracking-tight sm:text-3xl">
+        <p className="ornament text-xs font-semibold tracking-[0.3em] uppercase">
+          <span className="text-accent-foreground">Our promise</span>
+        </p>
+        <h2 id="promise-title" className="mt-5 font-display text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
           Give it three sessions. That&apos;s where the research says practice starts to pay off.
         </h2>
-        <p className="mt-3 leading-relaxed">
+        <p className="mx-auto mt-4 max-w-xl leading-relaxed text-muted-foreground">
           A review of 20 studies with 2,828 students found that people who got instant feedback on
           their writing wrote noticeably better than people who didn&apos;t. The large gains came
           from practising more than twice. One or two tries made little difference. So do three
