@@ -18,3 +18,6 @@ export const APP_TIMEZONE = "Asia/Kolkata";
 
 export const AI_PRIVACY_NOTE =
   "Answers are processed by Google's Gemini API. Please don't include personal or confidential information.";
+
+// The homepage promise: revised challenges needed before research suggests gains show.
+export const PROMISE_SESSIONS = 3;

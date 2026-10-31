@@ -4,13 +4,14 @@ import { Moon, Sun } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
+import { useAuth } from "@/components/auth-provider";
 import { cn } from "@/lib/utils";
 
 const focusRing = "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 const NAV = [
   { href: "/challenges", label: "Challenges" },
-  { href: "/progress", label: "Progress" },
+  { href: "/progress", label: "Dashboard" },
 ];
 
 /** Both icons are always rendered; CSS picks one, so there is no hydration mismatch or flash. */
@@ -36,6 +37,40 @@ function ThemeToggle() {
         className="absolute size-[18px] rotate-90 scale-0 transition-transform duration-500 ease-out motion-reduce:transition-none dark:rotate-0 dark:scale-100"
       />
     </button>
+  );
+}
+
+/** Guests see "Sign in"; signed-in people see their initial. */
+function AccountButton({ active }: { active: boolean }) {
+  const auth = useAuth();
+  const signedIn = auth.status === "ready" && !auth.isAnonymous;
+  if (signedIn) {
+    return (
+      <Link
+        href="/account"
+        aria-label={`Your account (${auth.email ?? "signed in"})`}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "press relative ml-1 inline-flex size-10 items-center justify-center rounded-full border border-primary/40 bg-accent font-display text-lg font-semibold text-accent-foreground uppercase transition-shadow hover:shadow-lifted",
+          focusRing,
+        )}
+      >
+        {(auth.email ?? "?").slice(0, 1)}
+        <span aria-hidden="true" className="absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-background bg-ring" />
+      </Link>
+    );
+  }
+  return (
+    <Link
+      href="/account?mode=login"
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "press ml-1 inline-flex h-10 items-center rounded-full border border-primary/30 px-4 text-sm font-medium whitespace-nowrap max-[419px]:px-3 text-foreground transition-colors hover:border-primary hover:bg-accent",
+        focusRing,
+      )}
+    >
+      Sign in
+    </Link>
   );
 }
 
@@ -65,7 +100,7 @@ export function SiteHeader() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-11 items-center rounded-full px-3 text-sm transition-colors",
+                  "relative inline-flex h-11 items-center rounded-full px-3 text-sm transition-colors max-[379px]:px-2",
                   focusRing,
                   active ? "bg-secondary font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
@@ -75,6 +110,7 @@ export function SiteHeader() {
             );
           })}
           <ThemeToggle />
+          <AccountButton active={pathname.startsWith("/account")} />
         </div>
       </nav>
     </header>

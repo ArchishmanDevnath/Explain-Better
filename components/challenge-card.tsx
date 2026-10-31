@@ -47,17 +47,17 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
   return (
     <Link
       href={`/challenge/${challenge.slug}`}
-      className="lift group flex h-full flex-col rounded-2xl border bg-card p-5 shadow-soft hover:border-primary/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className="glint lift group flex h-full flex-col overflow-hidden rounded-3xl border bg-card p-6 shadow-soft hover:border-primary/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
       <div className="flex flex-wrap gap-1.5">
         <TypeBadge type={challenge.type} />
         <DifficultyBadge difficulty={challenge.difficulty} />
       </div>
-      <h3 className="mt-3 font-display text-lg leading-snug font-semibold tracking-tight">{challenge.title}</h3>
+      <h3 className="mt-4 font-display text-2xl leading-tight font-semibold tracking-tight transition-colors group-hover:text-primary">{challenge.title}</h3>
       <p className="mt-1.5 line-clamp-3 flex-1 text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
         {challenge.prompt}
       </p>
-      <p className="mt-4 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+      <p className="mt-5 flex items-center justify-between gap-3 border-t pt-4 text-xs text-muted-foreground">
         <span className="truncate">For: {challenge.audience}</span>
         <ArrowRight
           aria-hidden="true"

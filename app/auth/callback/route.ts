@@ -22,7 +22,8 @@ export async function GET(request: NextRequest) {
     ok = !(await supabase.auth.verifyOtp({ token_hash: tokenHash, type })).error;
   }
 
-  const target = new URL(safeNext, url.origin);
+  // On failure, send people to the account page, which explains and offers to log in.
+  const target = new URL(ok ? safeNext : "/account", url.origin);
   target.searchParams.set(ok ? "welcome" : "link_error", "1");
   return NextResponse.redirect(target);
 }

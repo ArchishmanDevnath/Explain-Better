@@ -361,8 +361,80 @@
   background: linear-gradient(90deg, transparent, color-mix(in oklch, currentColor 60%, transparent), transparent);
 }
 
+/* Concentric "ripples of thought": the Explain Better signature texture. */
+.orbit-art {
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-radial-gradient(
+    circle at 75% 25%,
+    transparent 0 34px,
+    color-mix(in oklch, currentColor 14%, transparent) 35px 36px
+  );
+  mask-image: radial-gradient(circle at 75% 25%, black 0, transparent 55%);
+  animation: eb-breathe 12s ease-in-out infinite;
+}
+:has(> .orbit-art) {
+  isolation: isolate;
+}
+@keyframes eb-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+/* Cards that tilt their light toward the pointer (set --mx/--my from JS, or just hover). */
+.glint {
+  position: relative;
+  isolation: isolate;
+}
+.glint::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklch, var(--glow-1) 70%, transparent), transparent 60%);
+  transition: opacity 300ms ease-out;
+}
+.glint:hover::before {
+  opacity: 1;
+}
+
+/* Underline that draws itself in on hover. */
+.ink-link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 300ms ease-out;
+}
+.ink-link:hover {
+  background-size: 100% 1px;
+}
+
+/* Slow marquee of topics on the homepage. */
+@keyframes eb-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: eb-marquee 60s linear infinite;
+}
+.marquee-mask {
+  mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .halo,
+  .orbit-art,
+  .marquee,
   .animate-rise,
   .animate-fade,
   .animate-fill,

@@ -14,6 +14,8 @@ export type AnalyticsEvent =
   | "revision_survey"
   | "signup_prompted"
   | "signup_completed"
+  | "login_completed"
+  | "logout"
   | "daily_limit_hit"
   | "global_cap_hit"
   | "ai_error"

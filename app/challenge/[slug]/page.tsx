@@ -36,19 +36,25 @@ export default async function ChallengePage({ params }: PageProps<"/challenge/[s
         <ArrowLeft aria-hidden="true" className="size-4" />
         All challenges
       </Link>
-      <section className="animate-rise rounded-3xl border bg-card p-6 shadow-soft sm:p-8">
+      <section className="animate-rise relative overflow-hidden rounded-[2rem] border bg-card p-7 shadow-soft sm:p-10">
+        <div aria-hidden="true" className="orbit-art text-primary opacity-50" />
         <div className="flex flex-wrap gap-2">
           <TypeBadge type={challenge.type} />
           <DifficultyBadge difficulty={challenge.difficulty} />
         </div>
-        <h1 className="mt-4 font-display text-2xl leading-snug font-semibold tracking-tight sm:text-3xl">
+        <h1 className="mt-5 font-display text-4xl leading-[1.05] font-semibold tracking-tight sm:text-5xl">
           {challenge.title}
         </h1>
-        <p className="mt-3 text-lg leading-relaxed whitespace-pre-line">{challenge.prompt}</p>
-        <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-sm text-secondary-foreground">
-          <Users aria-hidden="true" className="size-4 shrink-0" />
-          Explaining to: {challenge.audience}
-        </p>
+        <p className="mt-4 text-lg leading-relaxed whitespace-pre-line">{challenge.prompt}</p>
+        <div className="mt-6 flex items-center gap-3 border-t pt-5">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+            <Users aria-hidden="true" className="size-4" />
+          </span>
+          <p className="leading-tight">
+            <span className="block text-[11px] font-semibold tracking-[0.2em] text-muted-foreground uppercase">You&apos;re explaining to</span>
+            <span className="font-display text-xl font-semibold italic">{challenge.audience}</span>
+          </p>
+        </div>
       </section>
       <div className="animate-rise" style={{ "--i": 1 } as React.CSSProperties}>
         <Writer challenge={challenge} />
