@@ -56,7 +56,7 @@ describe("golden resume", () => {
 describe("/why research sources", () => {
   it("every source has a title, authors, year, journal and an https link", () => {
     expect(RESEARCH_SOURCES.length).toBeGreaterThanOrEqual(5);
-    expect(RESEARCH_SOURCES.length).toBeLessThanOrEqual(7);
+    expect(RESEARCH_SOURCES.length).toBeLessThanOrEqual(8);
     for (const s of RESEARCH_SOURCES) {
       expect(s.title.trim()).not.toBe("");
       expect(s.authors.trim()).not.toBe("");

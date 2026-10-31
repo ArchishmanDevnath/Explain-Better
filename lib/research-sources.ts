@@ -84,6 +84,17 @@ export const RESEARCH_SOURCES: ResearchSource[] = [
     url: "https://doi.org/10.3102/00346543074001029",
   },
   {
+    id: "fleckenstein-2023",
+    finding:
+      "Across 20 studies with 2,828 students, instant automated feedback had a medium positive effect on writing. Practice over more than two sessions showed a large effect; one or two sessions showed only a small one.",
+    title: "Automated feedback and writing: a multi-level meta-analysis of effects on students' performance",
+    authors: "Fleckenstein, J., Liebenow, L. W., & Meyer, J.",
+    year: 2023,
+    journal: "Frontiers in Artificial Intelligence",
+    citation: "6, 1162454",
+    url: "https://doi.org/10.3389/frai.2023.1162454",
+  },
+  {
     id: "hattie-timperley-2007",
     finding:
       "Feedback is one of the strongest influences on learning, but it can help or hurt depending on its type; feedback that shows where you are and what to do next tends to help most.",

@@ -107,6 +107,7 @@ Days are counted in India time (Asia/Kolkata).
 2. In Vercel → Project → Settings → Environment Variables, add every variable above for Production (and Preview if you use it). Do **not** prefix `GEMINI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY` or `IP_HASH_SALT` with `NEXT_PUBLIC_`; they must stay server-only.
 3. Set `NEXT_PUBLIC_SITE_URL` to your Vercel address, and add that address to Supabase's Site URL and Redirect URLs (section 2).
 4. Deploy. The build regenerates the rubric module from `docs/` automatically, so nothing reads `docs/` at runtime.
+5. Keep the database awake: Supabase pauses free projects after about a week with no activity. `vercel.json` schedules a daily call to `/api/keepalive` that does one tiny read. Optionally add a `CRON_SECRET` variable in Vercel (any long random string) so only Vercel's scheduler can call it.
 
 ## 6. Free-tier warning
 
