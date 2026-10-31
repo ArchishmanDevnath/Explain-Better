@@ -70,7 +70,8 @@ Gemini sometimes returns "503 overloaded" or is slow. Each feedback request foll
 
 1. Main model (`AI_FEEDBACK_MODEL`), 20-second timeout.
 2. On a brief server error (500/503), wait about 1 second and try the main model once more.
-3. Then, or straight away after a timeout or a short 429, switch to `AI_FALLBACK_MODEL` (up to 2 tries). No attempt starts with less than 5 seconds left.
+3. Then, or straight away after a timeout, a 429 or an exhausted daily quota, switch to `AI_FALLBACK_MODEL` (up to 2 tries, with exponential backoff). No attempt starts with less than 5 seconds left.
+4. A model that just ran out of daily quota is skipped for an hour; one that was overloaded twice or timed out is skipped for a minute. If every model is skipped, the user gets a friendly message at once and no quota is spent. Each request logs one `[ai:gemini] … path=model:result,…` line (no user text).
 4. A daily quota error, a bad model name or a missing key never retries.
 
 The model that actually answered is saved on the feedback row and in `ai_calls`. The page shows a timer, lets people edit, delete or try another challenge while they wait, and shows a Try again button if it fails. The answer is always saved first.
@@ -88,7 +89,7 @@ The model that actually answered is saved on the feedback row and in `ai_calls`.
 | `GEMINI_API_KEY` | server only | **yes** |
 | `AI_FEEDBACK_MODEL` | server (e.g. `gemini-3.8-flash`) | no |
 | `AI_FAST_MODEL` | server, used for model answers (e.g. `gemini-3.5-flash-lite`) | no |
-| `AI_FALLBACK_MODEL` | server, used when the main model is busy or slow (default: `AI_FAST_MODEL`). Must copy quotes exactly; check with `npm run latency` | no |
+| `AI_FALLBACK_MODEL` | server, used when the main model is busy, slow or out of daily quota (default: `AI_FAST_MODEL`). Use a different model family from the main one, e.g. `gemini-3.5-flash-lite`, and never a deprecated alias. Check with `npm run latency` | no |
 | `AI_THINKING_LEVEL` | Gemini 3+ only: `minimal`, `low` (default) or `medium`. Some models reject `minimal` | no |
 | `AI_USER_DAILY_LIMIT` | AI requests per person per day (default 10) | no |
 | `AI_IP_DAILY_LIMIT` | AI requests per network per day (default 30) | no |

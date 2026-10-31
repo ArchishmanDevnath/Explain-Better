@@ -3,6 +3,7 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
+import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
 import { friendlyAuthError, PASSWORD_MIN, validEmail } from "@/lib/auth-messages";
@@ -107,6 +108,7 @@ export function AuthForms({
   compact?: boolean;
 }) {
   const router = useRouter();
+  const auth = useAuth();
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -160,6 +162,11 @@ export function AuthForms({
     await run(async () => {
       await rememberGuest();
       const { error: e } = await createClient().auth.signInWithPassword({ email: trimmed, password });
+      if (e && e.code === "invalid_credentials" && auth.pendingEmail === trimmed) {
+        return setError(
+          `You haven't confirmed ${trimmed} yet. Open the link we emailed you to finish creating your account, or choose “Create account” to resend it.`,
+        );
+      }
       if (e) return setError(friendlyAuthError(e, "login"));
       track("login_completed", { method: "password" });
       router.push(next);
@@ -176,6 +183,18 @@ export function AuthForms({
       });
       if (e) return setError(friendlyAuthError(e, "link"));
       setSent(`We've emailed a log-in link to ${trimmed}. Open it on this device.`);
+    });
+  }
+
+  async function onResend(pending: string) {
+    await run(async () => {
+      const { error: e } = await createClient().auth.resend({
+        type: "email_change",
+        email: pending,
+        options: { emailRedirectTo: callbackUrl(next) },
+      });
+      if (e) return setError(friendlyAuthError(e, "create"));
+      setSent(`We've sent the confirmation link to ${pending} again. It can take a minute; check your spam folder too.`);
     });
   }
 
@@ -222,6 +241,19 @@ export function AuthForms({
               {t.label}
             </button>
           ))}
+        </div>
+      )}
+
+      {!sent && mode === "create" && auth.pendingEmail && (
+        <div className="space-y-3">
+          <Notice>
+            Your account is almost ready. We sent a confirmation link to <strong>{auth.pendingEmail}</strong>. Open it
+            to finish. Until then you can keep practising as a guest.
+          </Notice>
+          <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={() => onResend(auth.pendingEmail!)}>
+            {busy ? "Sending…" : "Resend the email"}
+          </Button>
+          <p className="text-center text-xs text-muted-foreground">Wrong address? Enter a different one below.</p>
         </div>
       )}
 

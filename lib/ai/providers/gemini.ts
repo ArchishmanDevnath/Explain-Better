@@ -41,6 +41,7 @@ export interface GeminiProviderOptions {
   client?: GeminiClientLike; // injected in tests
   settings?: Partial<typeof AI_SETTINGS>;
   sleep?: (ms: number) => Promise<void>;
+  now?: () => number; // injected in tests
 }
 
 const THINKING_LEVELS: Record<ThinkingLevelSetting, ThinkingLevel> = {
@@ -73,7 +74,10 @@ export function createGeminiProvider(options: GeminiProviderOptions = {}): AIPro
   const env = options.env ?? process.env;
   const settings = { ...AI_SETTINGS, thinkingLevel: thinkingLevelFromEnv(env), ...options.settings };
   const sleep = options.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
+  const now = options.now ?? Date.now;
   let client = options.client;
+  // Lives as long as this server instance (the provider is cached), so it spans requests.
+  const cooldowns = new Map<string, { until: number; reason: AIErrorCode }>();
 
   function modelFor(role: AIModelRole): string | null {
     const feedback = env.AI_FEEDBACK_MODEL?.trim() || null;
@@ -166,60 +170,108 @@ export function createGeminiProvider(options: GeminiProviderOptions = {}): AIPro
       return { ok: false, error: "missing_key", calls: [] };
     }
 
-    // Retry plan, all inside one deadline (45s by default; route limit is 60s):
-    // 1. primary model; 2. on a brief server error, primary once more after ~1s;
-    // 3. otherwise (timeout, repeat errors, short 429) switch to the fallback model.
-    // quota_exhausted, bad_config and missing_key never retry or fall back.
-    const deadline = Math.min(req.deadline ?? Infinity, Date.now() + settings.totalBudgetMs);
+    // Retry plan, all inside one deadline (52s by default; route limit is 60s):
+    // 1. primary model; 2. on a brief server error, primary again after an exponential backoff;
+    // 3. otherwise (timeout, repeat errors, 429, daily quota gone) switch to the fallback model,
+    //    which has its own quota and capacity. Models that just failed hard are skipped for a while
+    //    (see cooldowns), so a busy or exhausted model isn't hammered on every request.
+    // bad_config, missing_key and safety_block never retry or fall back.
+    const deadline = Math.min(req.deadline ?? Infinity, now() + settings.totalBudgetMs);
     const primary: string = model;
     const fallback = settings.fallbackAttempts > 0 ? fallbackModel() : null;
     const calls: AICallLog[] = [];
     const tries = new Map<string, number>();
-    let current = primary;
+    const started = now();
+    const summary = (outcome: string) =>
+      console.info(
+        `[ai:gemini] ${req.kind} ${outcome} attempts=${calls.length} ms=${now() - started} path=${calls.map((c) => `${c.model}:${c.error ?? "ok"}`).join(",") || "none"}`,
+      );
+
+    const startWith = [primary, fallback].find((m): m is string => Boolean(m) && !coolingDown(m!));
+    if (!startWith) {
+      // Every model failed hard very recently: answer at once instead of spending quota.
+      const error = cooldowns.get(primary)?.reason ?? "provider_error";
+      summary(`skipped (all models cooling down: ${error})`);
+      return { ok: false, error, calls };
+    }
+    let current: string = startWith;
     let lastError: AIErrorCode = "provider_error";
+    let sameModelFailures = 0;
 
     for (;;) {
-      const timeLeft = deadline - Date.now();
+      const timeLeft = deadline - now();
       if (timeLeft < settings.minAttemptMs) break;
       tries.set(current, (tries.get(current) ?? 0) + 1);
       const result = await callOnce(current, req, Math.min(settings.requestTimeoutMs, timeLeft));
       calls.push(result.log);
-      if (result.text !== undefined) return { ok: true, text: result.text, calls, model: current };
+      if (result.text !== undefined) {
+        cooldowns.delete(current);
+        summary(`ok model=${current}`);
+        return { ok: true, text: result.text, calls, model: current };
+      }
       lastError = result.log.error ?? "provider_error";
+      sameModelFailures++;
+      noteFailure(current, lastError, Boolean(result.transient), sameModelFailures);
 
       const next = nextStep(lastError, Boolean(result.transient), current);
       if (!next) break;
-      if (deadline - Date.now() - next.delay < settings.minAttemptMs) break;
+      if (deadline - now() - next.delay < settings.minAttemptMs) break;
       await sleep(next.delay);
+      if (next.model !== current) sameModelFailures = 0;
       current = next.model;
     }
+    summary(`failed error=${lastError}`);
     return { ok: false, error: lastError, calls };
 
     /** Which model to try next and how long to wait, or null to stop. */
     function nextStep(error: AIErrorCode, transient: boolean, used: string) {
-      const jitter = Math.random() * settings.transientBackoffMs * 0.5;
-      const canUse = (m: string, max: number) => (tries.get(m) ?? 0) < max;
-      const toFallback = (delay: number) =>
-        fallback && canUse(fallback, settings.fallbackAttempts)
-          ? { model: fallback, delay }
-          : null;
+      const n = tries.get(used) ?? 1;
+      // Exponential backoff with jitter: ~1s, 2s, 4s...
+      const backoff = settings.transientBackoffMs * 2 ** (n - 1) + Math.random() * settings.transientBackoffMs * 0.5;
+      const canUse = (m: string, max: number) => (tries.get(m) ?? 0) < max && !coolingDown(m);
+      const other = used === primary ? fallback : primary;
+      const otherMax = other === fallback ? settings.fallbackAttempts : 1 + settings.primaryRetries;
+      const toOther = (delay: number) => (other && canUse(other, otherMax) ? { model: other, delay } : null);
 
+      if (error === "quota_exhausted") {
+        // Daily quota is per model: the other model may still have some.
+        return toOther(0);
+      }
       if (error === "rate_limited") {
-        // Short 429: wait, then go straight to the fallback (or retry primary once if there is none).
-        return toFallback(settings.rateLimitBackoffMs) ??
-          (!fallback && canUse(primary, 1 + settings.primaryRetries) ? { model: primary, delay: settings.rateLimitBackoffMs } : null);
+        // Short 429: wait, then switch (or retry the same model once if there is nothing else).
+        return toOther(settings.rateLimitBackoffMs) ??
+          (!other && canUse(used, 1 + settings.primaryRetries) ? { model: used, delay: settings.rateLimitBackoffMs } : null);
       }
       if (error === "timeout") {
-        // A slow model rarely gets faster on the next try: use the fallback.
-        return toFallback(settings.transientBackoffMs * 0.5 + jitter);
+        // A slow model rarely gets faster on the next try: switch.
+        return toOther(settings.transientBackoffMs * 0.5);
       }
       if (transient) {
-        if (used === primary && canUse(primary, 1 + settings.primaryRetries)) {
-          return { model: primary, delay: settings.transientBackoffMs + jitter };
-        }
-        return toFallback(settings.transientBackoffMs + jitter);
+        const max = used === primary ? 1 + settings.primaryRetries : settings.fallbackAttempts;
+        if (canUse(used, max)) return { model: used, delay: backoff };
+        return toOther(backoff);
       }
-      return null; // quota_exhausted, safety_block, bad_config, missing_key, etc.
+      return null; // safety_block, bad_config, missing_key, etc.
+    }
+  }
+
+  /** True while a model is being skipped after a hard failure. */
+  function coolingDown(m: string) {
+    const c = cooldowns.get(m);
+    if (!c) return false;
+    if (c.until > now()) return true;
+    cooldowns.delete(m);
+    return false;
+  }
+
+  /** Remember models that are out of quota, overloaded or very slow, so we skip them for a while. */
+  function noteFailure(m: string, error: AIErrorCode, transient: boolean, consecutive: number) {
+    let ms = 0;
+    if (error === "quota_exhausted") ms = settings.quotaCooldownMs;
+    else if (error === "timeout" || (transient && consecutive >= 2)) ms = settings.overloadCooldownMs;
+    if (ms > 0) {
+      cooldowns.set(m, { until: now() + ms, reason: error });
+      console.warn(`[ai:gemini] skipping ${m} for ${Math.round(ms / 1000)}s after ${error}`);
     }
   }
 

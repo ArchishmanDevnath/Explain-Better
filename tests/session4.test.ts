@@ -89,7 +89,6 @@ describe("retry plan with fallback model", () => {
   });
 
   it.each([
-    ["quota_exhausted", httpError(429, "Quota exceeded, limit: 0")],
     ["bad_config", httpError(404, "model not found")],
     ["missing_key", httpError(403, "API key not valid")],
   ])("never retries or falls back on %s", async (code, error) => {
@@ -100,6 +99,63 @@ describe("retry plan with fallback model", () => {
     log.mockRestore();
     expect(result).toMatchObject({ ok: false, error: code });
     expect(callCount()).toBe(1);
+  });
+
+  it("falls back at once when the primary's daily quota is gone (quotas are per model)", async () => {
+    const { client, models } = modelRecordingClient([httpError(429, "Quota exceeded, limit: 0"), ok]);
+    const log = quietErrors();
+    const result = await createGeminiProvider({ env: WITH_FALLBACK, client, sleep: noSleep })
+      .generateStructured(STRUCTURED_REQUEST);
+    log.mockRestore();
+    expect(result).toMatchObject({ ok: true, model: "fallback-model" });
+    expect(models).toEqual(["test-model", "fallback-model"]);
+  });
+
+  it("waits longer before each retry (exponential backoff)", async () => {
+    const waits: number[] = [];
+    const { client } = fakeGeminiClient(Array.from({ length: 10 }, () => httpError(503)));
+    const log = quietErrors();
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    await createGeminiProvider({
+      env: WITH_FALLBACK,
+      client,
+      sleep: async (ms) => void waits.push(ms),
+    }).generateStructured(STRUCTURED_REQUEST);
+    vi.mocked(Math.random).mockRestore();
+    log.mockRestore();
+    // primary 503 -> wait 1s -> primary 503 -> wait 2s -> fallback 503 -> wait 1s -> fallback 503
+    expect(waits).toEqual([1000, 2000, 1000]);
+  });
+
+  it("skips an overloaded model on the next request, then tries it again after the cooldown", async () => {
+    let clock = 1_000_000;
+    const { client, models } = modelRecordingClient([httpError(503), httpError(503), ok, ok, ok]);
+    const log = quietErrors();
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const provider = createGeminiProvider({ env: WITH_FALLBACK, client, sleep: noSleep, now: () => clock });
+    await provider.generateStructured(STRUCTURED_REQUEST); // primary x2 fail, fallback ok
+    await provider.generateStructured(STRUCTURED_REQUEST); // primary skipped
+    clock += 61_000;
+    await provider.generateStructured(STRUCTURED_REQUEST); // cooldown over: primary again
+    [log, info, warn].forEach((s) => s.mockRestore());
+    expect(models).toEqual(["test-model", "test-model", "fallback-model", "fallback-model", "test-model"]);
+  });
+
+  it("answers at once, without calling the API, when every model is out of quota", async () => {
+    const { client, callCount } = fakeGeminiClient([
+      httpError(429, "Quota exceeded, limit: 0"),
+      httpError(429, "Quota exceeded, limit: 0"),
+      ok,
+    ]);
+    const spies = [quietErrors(), vi.spyOn(console, "info").mockImplementation(() => {}), vi.spyOn(console, "warn").mockImplementation(() => {})];
+    const provider = createGeminiProvider({ env: WITH_FALLBACK, client, sleep: noSleep });
+    const first = await provider.generateStructured(STRUCTURED_REQUEST);
+    const second = await provider.generateStructured(STRUCTURED_REQUEST);
+    spies.forEach((s) => s.mockRestore());
+    expect(first).toMatchObject({ ok: false, error: "quota_exhausted" });
+    expect(second).toMatchObject({ ok: false, error: "quota_exhausted", calls: [] });
+    expect(callCount()).toBe(2);
   });
 
   it("stays inside the total time budget even when every call is slow", async () => {

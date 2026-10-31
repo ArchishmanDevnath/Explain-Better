@@ -10,6 +10,8 @@ type AuthState = {
   userId: string | null;
   isAnonymous: boolean;
   email: string | null;
+  /** An email the person has asked to use but not confirmed yet (account not finished). */
+  pendingEmail: string | null;
   /** Why the guest session failed (e.g. "anonymous_provider_disabled", "session_timeout"). */
   errorCode?: string;
 };
@@ -22,7 +24,7 @@ type AuthContextValue = AuthState & {
 
 const SESSION_TIMEOUT_MS = 15_000;
 
-const EMPTY: AuthState = { status: "loading", userId: null, isAnonymous: true, email: null };
+const EMPTY: AuthState = { status: "loading", userId: null, isAnonymous: true, email: null, pendingEmail: null };
 
 const AuthContext = createContext<AuthContextValue>({
   ...EMPTY,
@@ -37,6 +39,7 @@ function fromUser(user: User | null): AuthState {
     userId: user.id,
     isAnonymous: user.is_anonymous ?? !user.email,
     email: user.email ?? null,
+    pendingEmail: user.new_email ?? null,
   };
 }
 

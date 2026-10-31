@@ -32,7 +32,13 @@ export function friendlyFeedbackError(code: FeedbackErrorCode): string {
     case "high_demand":
       return `We're seeing high demand today, so feedback is paused until tomorrow. ${SAVED}`;
     case "timeout":
-      return `That took longer than expected. Please try again. ${SAVED}`;
+      return `Our feedback coach is very busy and took too long to answer. Please try again in a minute. ${SAVED}`;
+    case "provider_error":
+      return `Our feedback coach is overloaded right now. This usually clears within a few minutes, so please try again shortly. ${SAVED}`;
+    case "invalid_output":
+    case "empty_response":
+    case "truncated":
+      return `The feedback came back incomplete, so we didn't show it. Please try again. ${SAVED}`;
     case "safety_block":
       return `We couldn't give feedback on this answer. Try rewording it and submitting again. ${SAVED}`;
     case "too_long":
